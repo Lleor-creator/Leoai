@@ -1,2789 +1,2055 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#EFE6D4">
-<title>LeoAI</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>LeoAI</title>
+  <style>
+    :root {
+      --bg: #EFE6D4;
+      --surface: #F7F1E5;
+      --surface-alt: #E5D9C3;
+      --border: #D2C3A8;
+      --ink: #2A231C;
+      --ink-muted: #6A5D50;
+      --copper: #8F4630;
+      --copper-hover: #763825;
+      --sage: #6E8B80;
+      --sage-soft: #DCE5E1;
+      --danger: #A63A3A;
+      --radius: 12px;
+      --shadow: 0 8px 24px rgba(42, 35, 28, 0.12);
+    }
 
-<style>
-:root{
-  --paper:#EFE6D4;
-  --copper:#8F4630;
-  --sage:#6E8B80;
-  --ink:#2f2924;
-  --muted:#766d63;
-  --line:#cdbda8;
-  --white:#fffaf1;
-  --danger:#9b3328;
-  --shadow:0 10px 30px rgba(65,43,29,.12);
-}
+    * {
+      box-sizing: border-box;
+    }
 
-*{box-sizing:border-box}
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-text-size-adjust: 100%;
+    }
 
-html,body{
-  margin:0;
-  min-height:100%;
-  background:var(--paper);
-  color:var(--ink);
-  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif
-}
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      max-width: 960px;
+      margin: 0 auto;
+      background-color: var(--bg);
+    }
 
-button,input,select,textarea{font:inherit}
-button{cursor:pointer}
+    /* Header */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
 
-.app{
-  min-height:100vh;
-  display:flex;
-  flex-direction:column
-}
+    .header-left, .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
-.topbar{
-  height:62px;
-  display:grid;
-  grid-template-columns:1fr auto 1fr;
-  align-items:center;
-  padding:0 14px;
-  border-bottom:1px solid var(--line);
-  background:rgba(239,230,212,.96);
-  position:sticky;
-  top:0;
-  z-index:20
-}
+    .brand-wrap {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
 
-.brand{
-  font-family:Georgia,serif;
-  font-size:23px;
-  font-weight:700;
-  text-align:center
-}
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--copper);
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+    }
 
-.left,.right{
-  display:flex;
-  align-items:center;
-  gap:8px
-}
+    .brand-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 190px;
+    }
 
-.right{justify-content:flex-end}
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: none;
+      color: var(--ink);
+      padding: 0;
+      touch-action: manipulation;
+    }
 
-.btn{
-  border:1px solid var(--line);
-  background:transparent;
-  color:var(--ink);
-  border-radius:9px;
-  padding:8px 11px;
-  transition:.15s
-}
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
 
-.btn:hover{
-  background:rgba(255,250,241,.65)
-}
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 11px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      color: var(--ink);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
 
-.btn.primary{
-  background:var(--copper);
-  color:#fff;
-  border-color:var(--copper)
-}
+    .btn:hover:not(:disabled) {
+      background-color: var(--surface-alt);
+    }
 
-.btn.sage{
-  background:var(--sage);
-  color:#fff;
-  border-color:var(--sage)
-}
+    .btn-primary {
+      background-color: var(--copper);
+      border-color: var(--copper);
+      color: #FFFFFF;
+    }
 
-.btn.danger{
-  color:var(--danger)
-}
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--copper-hover);
+      border-color: var(--copper-hover);
+    }
 
-.mode{
-  display:flex;
-  border:1px solid var(--line);
-  border-radius:999px;
-  padding:3px;
-  background:#e5d9c6
-}
+    .btn-sage {
+      background-color: var(--sage);
+      border-color: var(--sage);
+      color: #FFFFFF;
+    }
 
-.mode button{
-  border:0;
-  background:transparent;
-  padding:6px 10px;
-  border-radius:999px;
-  color:var(--muted)
-}
+    .btn-danger {
+      color: var(--danger);
+      border-color: rgba(166, 58, 58, 0.35);
+      background-color: rgba(166, 58, 58, 0.06);
+    }
 
-.mode button.active{
-  background:var(--white);
-  color:var(--copper);
-  box-shadow:0 1px 4px rgba(0,0,0,.08);
-  font-weight:700
-}
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
 
-.main{
-  width:min(980px,100%);
-  margin:0 auto;
-  flex:1;
-  display:flex;
-  flex-direction:column;
-  padding:18px 14px 92px
-}
+    /* Single / Council Toggle */
+    .mode-toggle {
+      display: inline-flex;
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 2px;
+    }
 
-.status{
-  font-size:12px;
-  color:var(--muted);
-  margin:0 0 10px
-}
+    .mode-toggle button {
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 7px;
+      color: var(--ink-muted);
+    }
 
-.messages{
-  display:flex;
-  flex-direction:column;
-  gap:12px
-}
+    .mode-toggle button.active {
+      background-color: var(--copper);
+      color: #FFFFFF;
+    }
 
-.msg{
-  border:1px solid var(--line);
-  border-radius:14px;
-  padding:13px 14px;
-  background:rgba(255,250,241,.55);
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-  line-height:1.55
-}
+    .mode-toggle button.active.council-active {
+      background-color: var(--sage);
+      color: #FFFFFF;
+    }
 
-.msg.user{
-  background:#e2d5c2;
-  border-color:#c5b299
-}
+    /* Task Mode Bar */
+    .task-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      flex-shrink: 0;
+      -webkit-overflow-scrolling: touch;
+    }
 
-.msg.assistant{
-  background:rgba(255,250,241,.82)
-}
+    .task-pill {
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      color: var(--ink-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
 
-.msg.error{
-  border-color:#d6a49c;
-  background:#f4dfda
-}
+    .task-pill.active {
+      background-color: var(--sage-soft);
+      border-color: var(--sage);
+      color: var(--ink);
+    }
 
-.meta{
-  font-size:11px;
-  color:var(--muted);
-  margin-bottom:5px;
-  font-weight:700
-}
+    /* Chat Area */
+    .chat-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      -webkit-overflow-scrolling: touch;
+    }
 
-.composer-wrap{
-  position:fixed;
-  bottom:0;
-  left:0;
-  right:0;
-  padding:10px max(14px,calc((100vw - 980px)/2 + 14px));
-  padding-bottom:max(10px,env(safe-area-inset-bottom));
-  background:linear-gradient(transparent,var(--paper) 24%);
-  z-index:15
-}
+    .empty-state {
+      margin: auto;
+      max-width: 460px;
+      text-align: center;
+      padding: 24px 20px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
 
-.composer{
-  display:grid;
-  grid-template-columns:1fr auto;
-  gap:8px;
-  border:1px solid var(--line);
-  background:var(--white);
-  border-radius:14px;
-  padding:8px;
-  box-shadow:var(--shadow)
-}
+    .empty-state h2 {
+      margin: 0 0 8px;
+      font-size: 19px;
+      color: var(--copper);
+    }
 
-textarea{
-  width:100%;
-  border:0;
-  outline:0;
-  background:transparent;
-  color:var(--ink);
-  resize:none;
-  min-height:42px;
-  max-height:160px;
-  padding:8px;
-  line-height:1.4
-}
+    .empty-state p {
+      margin: 0 0 12px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--ink-muted);
+    }
 
-.send{
-  align-self:end
-}
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-width: 88%;
+    }
 
-.empty{
-  text-align:center;
-  color:var(--muted);
-  padding:18vh 20px
-}
+    .msg-row.user {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
 
-.panel,.modal-backdrop{
-  position:fixed;
-  inset:0;
-  z-index:40;
-  background:rgba(47,41,36,.35);
-  display:none
-}
+    .msg-row.assistant {
+      align-self: flex-start;
+      align-items: flex-start;
+      width: 100%;
+      max-width: 92%;
+    }
 
-.panel.open,.modal-backdrop.open{
-  display:block
-}
+    .msg-meta {
+      font-size: 11px;
+      color: var(--ink-muted);
+      padding: 0 4px;
+    }
 
-.drawer{
-  position:absolute;
-  top:0;
-  right:0;
-  height:100%;
-  width:min(520px,100%);
-  background:var(--paper);
-  overflow:auto;
-  padding:20px 16px 30px;
-  box-shadow:-15px 0 35px rgba(0,0,0,.16)
-}
+    .msg-bubble {
+      padding: 11px 14px;
+      border-radius: var(--radius);
+      font-size: 15px;
+      line-height: 1.55;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+      border: 1px solid var(--border);
+    }
 
-.drawer-head{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-bottom:15px
-}
+    .msg-row.user .msg-bubble {
+      background-color: var(--surface-alt);
+      border-bottom-right-radius: 4px;
+    }
 
-.drawer h2,.modal h2{
-  font-family:Georgia,serif;
-  margin:0;
-  color:var(--copper)
-}
+    .msg-row.assistant .msg-bubble {
+      background-color: var(--surface);
+      border-bottom-left-radius: 4px;
+      width: 100%;
+    }
 
-.section{
-  border-top:1px solid var(--line);
-  padding:16px 0
-}
+    .msg-bubble pre {
+      background-color: #2A231C;
+      color: #F7F1E5;
+      padding: 10px 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.45;
+      margin: 8px 0;
+    }
 
-.section:first-of-type{
-  border-top:0
-}
+    .msg-bubble code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9em;
+      background-color: var(--surface-alt);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
 
-.field{
-  display:grid;
-  gap:6px;
-  margin:10px 0
-}
+    .msg-bubble pre code {
+      background: none;
+      padding: 0;
+    }
 
-.field label{
-  font-size:12px;
-  font-weight:700;
-  color:var(--muted)
-}
+    .deliberation-log {
+      margin-top: 10px;
+      border-top: 1px dashed var(--border);
+      padding-top: 8px;
+      font-size: 13px;
+    }
 
-input,select{
-  width:100%;
-  padding:10px;
-  border:1px solid var(--line);
-  border-radius:9px;
-  background:var(--white);
-  color:var(--ink);
-  outline:none
-}
+    .deliberation-log summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--sage);
+      user-select: none;
+    }
 
-textarea.instruction{
-  min-height:110px;
-  border:1px solid var(--line);
-  border-radius:9px;
-  background:var(--white);
-  margin-top:5px
-}
+    .delib-section-title {
+      margin: 10px 0 6px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
 
-.row{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:8px
-}
+    .delib-card {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
 
-.actions{
-  display:flex;
-  gap:8px;
-  flex-wrap:wrap
-}
+    .delib-card-head {
+      font-weight: 700;
+      color: var(--copper);
+      margin-bottom: 4px;
+    }
 
-.provider{
-  border:1px solid var(--line);
-  border-radius:12px;
-  padding:12px;
-  margin:10px 0;
-  background:rgba(255,250,241,.45)
-}
+    .delib-card-err {
+      color: var(--danger);
+    }
 
-.provider-title{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  font-weight:800
-}
+    /* Composer */
+    .composer-wrap {
+      background-color: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      flex-shrink: 0;
+    }
 
-.provider small{
-  color:var(--muted)
-}
+    .composer-form {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
 
-.modal{
-  position:absolute;
-  left:50%;
-  top:50%;
-  transform:translate(-50%,-50%);
-  width:min(620px,calc(100% - 24px));
-  max-height:min(85vh,760px);
-  overflow:auto;
-  background:var(--paper);
-  border:1px solid var(--line);
-  border-radius:16px;
-  padding:18px;
-  box-shadow:var(--shadow)
-}
+    .composer-input {
+      flex: 1;
+      resize: none;
+      min-height: 44px;
+      max-height: 160px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 16px;
+      line-height: 1.4;
+      outline: none;
+    }
 
-.chat-list{
-  display:grid;
-  gap:8px;
-  margin:12px 0
-}
+    .composer-input:focus {
+      border-color: var(--copper);
+    }
 
-.chat-item{
-  display:grid;
-  grid-template-columns:1fr auto;
-  gap:8px;
-  align-items:center;
-  border:1px solid var(--line);
-  border-radius:10px;
-  padding:10px;
-  background:var(--white)
-}
+    .send-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background-color: var(--copper);
+      color: #FFFFFF;
+      font-size: 18px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
 
-.chat-open{
-  border:0;
-  background:transparent;
-  text-align:left;
-  padding:0;
-  color:var(--ink);
-  min-width:0
-}
+    .send-btn:hover:not(:disabled) {
+      background-color: var(--copper-hover);
+    }
 
-.chat-open strong{
-  display:block;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis
-}
+    .status-line {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
-.chat-open small{
-  color:var(--muted)
-}
+    /* Modals & Drawers */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(42, 35, 28, 0.42);
+      z-index: 40;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
 
-.log{
-  border:1px solid var(--line);
-  border-radius:12px;
-  background:rgba(255,250,241,.55);
-  padding:10px 12px
-}
+    .backdrop.open {
+      display: flex;
+    }
 
-.log summary{
-  cursor:pointer;
-  font-weight:700;
-  color:var(--copper)
-}
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      max-height: 85vh;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
 
-.log pre{
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-  background:#e5d9c6;
-  padding:10px;
-  border-radius:9px;
-  font-size:12px
-}
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(42, 35, 28, 0.42);
+      z-index: 50;
+      display: none;
+      justify-content: flex-end;
+    }
 
-.pill{
-  font-size:11px;
-  border:1px solid var(--line);
-  border-radius:999px;
-  padding:3px 7px;
-  color:var(--muted)
-}
+    .drawer-backdrop.open {
+      display: flex;
+    }
 
-@media(max-width:700px){
-  .topbar{
-    grid-template-columns:auto 1fr auto
-  }
+    .drawer-panel {
+      width: 100%;
+      max-width: 440px;
+      height: 100%;
+      background-color: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+    }
 
-  .brand{
-    font-size:20px
-  }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background-color: var(--bg);
+      flex-shrink: 0;
+    }
 
-  .mode button{
-    padding:6px 7px
-  }
+    .panel-header h3 {
+      margin: 0;
+      font-size: 16px;
+      color: var(--copper);
+    }
 
-  .left .btn span,
-  .right .btn span{
-    display:none
-  }
+    .panel-body {
+      padding: 14px 16px 28px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      -webkit-overflow-scrolling: touch;
+    }
 
-  .main{
-    padding-left:10px;
-    padding-right:10px
-  }
+    .chat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
 
-  .row{
-    grid-template-columns:1fr
-  }
+    .chat-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+    }
 
-  .drawer{
-    padding-top:max(20px,env(safe-area-inset-top))
-  }
-}
-</style>
+    .chat-item.active {
+      border-color: var(--copper);
+      background-color: var(--surface-alt);
+    }
+
+    .chat-item-main {
+      flex: 1;
+      text-align: left;
+      min-width: 0;
+    }
+
+    .chat-item-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chat-item-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .section-box {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--copper);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .field-input, .field-select, .field-textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 16px;
+      outline: none;
+    }
+
+    .field-textarea {
+      min-height: 92px;
+      resize: vertical;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .provider-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      background-color: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .provider-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background-color: var(--surface-alt);
+      color: var(--ink-muted);
+    }
+
+    .badge.ready {
+      background-color: var(--sage-soft);
+      color: var(--ink);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--sage);
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 600px) {
+      .app-header {
+        padding: 8px 10px;
+      }
+      .brand-sub {
+        max-width: 120px;
+      }
+      .btn {
+        padding: 6px 9px;
+        font-size: 12px;
+      }
+      .mode-toggle button {
+        padding: 5px 8px;
+      }
+    }
+  </style>
 </head>
-
 <body>
-
-<div class="app">
-
-<header class="topbar">
-
-  <div class="left">
-    <button class="btn" id="chatsBtn" type="button">
-      <span>Chats</span>
-      <b>&#9776;</b>
-    </button>
-  </div>
-
-  <div class="brand">LeoAI</div>
-
-  <div class="right">
-
-    <div class="mode" role="group" aria-label="Mode">
-      <button id="singleBtn" class="active" type="button">Single</button>
-      <button id="councilBtn" type="button">Council</button>
-    </div>
-
-    <button class="btn" id="rulesBtn" type="button">
-      <span>Rules &amp; Key</span>
-      <b>&#9881;</b>
-    </button>
-
-  </div>
-
-</header>
-
-<main class="main">
-
-  <div class="status" id="status">Ready</div>
-
-  <div id="messages" class="messages"></div>
-
-</main>
-
-<div class="composer-wrap">
-
-  <div class="composer">
-
-    <textarea
-      id="prompt"
-      rows="1"
-      placeholder="Ask LeoAI anything..."
-    ></textarea>
-
-    <button
-      class="btn primary send"
-      id="sendBtn"
-      type="button"
-    >Send</button>
-
-  </div>
-
-</div>
-
-</div>
-
-
-<!-- CHATS MODAL -->
-
-<div class="modal-backdrop" id="chatsModal">
-
-  <div
-    class="modal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="chatsTitle"
-  >
-
-    <div class="drawer-head">
-
-      <h2 id="chatsTitle">Chats</h2>
-
-      <button
-        class="btn"
-        id="closeChats"
-        type="button"
-      >Close</button>
-
-    </div>
-
-    <div class="actions">
-
-      <button
-        class="btn primary"
-        id="newChatBtn"
-        type="button"
-      >+ New Chat</button>
-
-    </div>
-
-    <div id="chatList" class="chat-list"></div>
-
-  </div>
-
-</div>
-
-
-<!-- SETTINGS DRAWER -->
-
-<div class="panel" id="settingsPanel">
-
-  <div
-    class="drawer"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="settingsTitle"
-  >
-
-    <div class="drawer-head">
-
-      <h2 id="settingsTitle">Rules &amp; Key</h2>
-
-      <button
-        class="btn"
-        id="closeSettings"
-        type="button"
-      >Close</button>
-
-    </div>
-
-
-    <div class="section">
-
-      <div class="field">
-
-        <label for="taskMode">Task Mode</label>
-
-        <select id="taskMode"></select>
-
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-left">
+        <button type="button" class="btn" id="btn-chats">Chats</button>
+        <div class="brand-wrap">
+          <span class="brand-title">LeoAI</span>
+          <span class="brand-sub" id="app-subtitle">Ready</span>
+        </div>
       </div>
+      <div class="header-right">
+        <div class="mode-toggle" role="group" aria-label="Execution Mode">
+          <button type="button" id="btn-mode-single" class="active">Single</button>
+          <button type="button" id="btn-mode-council">Council</button>
+        </div>
+        <button type="button" class="btn" id="btn-rules">Rules &amp; Key</button>
+      </div>
+    </header>
 
+    <nav class="task-bar" id="task-modes-bar" aria-label="Task Modes"></nav>
 
-      <div class="field">
+    <main class="chat-scroll" id="chat-messages"></main>
 
-        <label for="systemInstruction">
-          System Instructions
-        </label>
-
+    <footer class="composer-wrap">
+      <form class="composer-form" id="chat-form">
         <textarea
-          class="instruction"
-          id="systemInstruction"
+          id="prompt-input"
+          class="composer-input"
+          rows="1"
+          placeholder="Message LeoAI&hellip;"
+          aria-label="Message prompt"
         ></textarea>
-
+        <button type="submit" class="send-btn" id="btn-send" aria-label="Send message">&uarr;</button>
+      </form>
+      <div class="status-line">
+        <span id="status-left">Loading&hellip;</span>
+        <span id="status-right">BYOK Local</span>
       </div>
-
-
-      <div class="actions">
-
-        <button
-          class="btn sage"
-          id="saveInstruction"
-          type="button"
-        >Save Instructions</button>
-
-        <button
-          class="btn"
-          id="resetInstruction"
-          type="button"
-        >Reset Mode</button>
-
-      </div>
-
-    </div>
-
-
-    <div class="section">
-
-      <h3>Providers &amp; API Keys</h3>
-
-      <div id="providers"></div>
-
-    </div>
-
-
-    <div class="section">
-
-      <div class="field">
-
-        <label for="chairman">
-          Council Chairman
-        </label>
-
-        <select id="chairman"></select>
-
-      </div>
-
-
-      <label>
-
-        <input
-          id="round2"
-          type="checkbox"
-          style="width:auto"
-        >
-
-        Run Round 2 peer critique
-
-      </label>
-
-    </div>
-
-
-    <div class="section">
-
-      <h3>Auto-Learned Style Profile</h3>
-
-      <div
-        id="styleProfile"
-        class="msg"
-      >
-        No learned style yet.
-        It updates after every 5 prompts.
-      </div>
-
-      <div
-        class="actions"
-        style="margin-top:8px"
-      >
-
-        <button
-          class="btn"
-          id="resetStyle"
-          type="button"
-        >Reset Style Profile</button>
-
-      </div>
-
-    </div>
-
-
-    <div class="section">
-
-      <div class="actions">
-
-        <button
-          class="btn danger"
-          id="clearState"
-          type="button"
-        >Clear All Local Data</button>
-
-      </div>
-
-      <small>
-        Keys, chats, instructions, style profile and preferences
-        are stored only in this browser's localStorage.
-      </small>
-
-    </div>
-
+    </footer>
   </div>
 
-</div>
+  <!-- Chats Modal -->
+  <div class="backdrop" id="chats-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="chats-modal-title">
+    <div class="modal-card">
+      <div class="panel-header">
+        <h3 id="chats-modal-title">Conversations</h3>
+        <div class="row-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-new-chat">+ New Chat</button>
+          <button type="button" class="btn btn-sm" id="btn-close-chats" aria-label="Close">&times;</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="chat-list" id="chats-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rules & Key Drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <aside class="drawer-panel" id="rules-drawer">
+      <div class="panel-header">
+        <h3 id="drawer-title">Rules &amp; Key</h3>
+        <button type="button" class="btn btn-sm" id="btn-close-drawer" aria-label="Close">&times;</button>
+      </div>
+      <div class="panel-body">
+        <section class="section-box">
+          <h4 class="section-title">Single Mode Active Target</h4>
+          <div class="field-group">
+            <label class="field-label" for="single-provider-select">Provider</label>
+            <select id="single-provider-select" class="field-select"></select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="single-model-select">Model</label>
+            <select id="single-model-select" class="field-select"></select>
+          </div>
+        </section>
+
+        <section class="section-box">
+          <h4 class="section-title">Providers &amp; API Keys (Local Only)</h4>
+          <div id="providers-container"></div>
+        </section>
+
+        <section class="section-box">
+          <h4 class="section-title">Council Mode</h4>
+          <label class="checkbox-row">
+            <input type="checkbox" id="council-peer-critique">
+            <span>Run Round 2 Peer Critique</span>
+          </label>
+          <div class="field-group">
+            <label class="field-label" for="chairman-provider-select">Chairman Provider</label>
+            <select id="chairman-provider-select" class="field-select"></select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="chairman-model-select">Chairman Model</label>
+            <select id="chairman-model-select" class="field-select"></select>
+          </div>
+        </section>
+
+        <section class="section-box">
+          <h4 class="section-title">Task Mode System Instructions</h4>
+          <div class="field-group">
+            <label class="field-label" for="rules-mode-select">Editing Mode</label>
+            <select id="rules-mode-select" class="field-select"></select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="rules-textarea">System Instruction</label>
+            <textarea id="rules-textarea" class="field-textarea"></textarea>
+          </div>
+          <div class="row-actions">
+            <button type="button" class="btn btn-sm" id="btn-reset-rule">Reset Mode Default</button>
+          </div>
+        </section>
+
+        <section class="section-box">
+          <h4 class="section-title">Auto-Learned Style Profile</h4>
+          <div class="field-label">
+            <span>Updates every 5 prompts</span>
+            <span class="badge" id="style-counter-badge">0 / 5</span>
+          </div>
+          <textarea
+            id="style-profile-textarea"
+            class="field-textarea"
+            placeholder="Automatically learned style notes will appear here after every 5 prompts, or you can type preferences manually."
+          ></textarea>
+          <div class="row-actions">
+            <button type="button" class="btn btn-sage btn-sm" id="btn-update-style-now">Update Now</button>
+            <button type="button" class="btn btn-sm" id="btn-clear-style">Clear Profile</button>
+          </div>
+        </section>
+
+        <section class="section-box">
+          <h4 class="section-title">Storage</h4>
+          <div class="row-actions">
+            <button type="button" class="btn btn-danger btn-sm" id="btn-clear-all-data">Reset All Local Data</button>
+          </div>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
 
+      var STORAGE_KEY = "leoai_app_state_v1";
 
-<script>
-'use strict';
-
-(function(){
-
-const STORAGE_KEY = 'leoai_state_v1';
-
-
-const PROVIDERS = {
-
-  Gemini: {
-    kind: 'gemini',
-    endpoint:
-      'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}',
-    models: [
-      'gemini-3.5-flash-lite',
-      'gemini-3-flash',
-      'gemini-3-pro'
-    ]
-  },
-
-  'xAI Grok': {
-    kind: 'openai',
-    endpoint:
-      'https://api.x.ai/v1/chat/completions',
-    models: [
-      'grok-4.1-fast',
-      'grok-4.5',
-      'grok-3-mini'
-    ]
-  },
-
-  OpenRouter: {
-    kind: 'openai',
-    endpoint:
-      'https://openrouter.ai/api/v1/chat/completions',
-    models: [
-      'openrouter/free',
-      'meta-llama/llama-3.2-3b-instruct:free',
-      'qwen/qwen-2.5-7b-instruct:free',
-      'google/gemma-2-9b-it:free'
-    ]
-  },
-
-  Groq: {
-    kind: 'openai',
-    endpoint:
-      'https://api.groq.com/openai/v1/chat/completions',
-    models: [
-      'llama-3.3-70b-versatile',
-      'llama-3.1-8b-instant',
-      'qwen/qwen3-32b',
-      'gemma2-9b-it'
-    ]
-  }
-
-};
-
-
-const MODES = {
-
-  'Direct & Brief':
-    'Answer directly and clearly. Be concise unless more detail is necessary. Do not invent facts. Ask for clarification only when genuinely required.',
-
-  'Civil Eng BS 8110':
-    'Act as a careful civil engineering study assistant. For calculations, show givens, formulas, substitutions, units, assumptions and the final answer. Prefer BS 8110 terminology when relevant and clearly state when a rule is an engineering convention rather than a quoted clause.',
-
-  'Code & MT5':
-    'Act as a careful software and MetaTrader 5 engineering assistant. Preserve existing architecture unless a change is needed. Explain bugs precisely, avoid invented APIs, and provide complete tested code when code is requested.',
-
-  'Report Format':
-    'Write clean, natural academic/report prose. Use clear headings, logical flow and professional wording. Do not invent measurements, references or results. Keep formatting simple and submission-ready.'
-
-};
-
-
-function safeParse(raw, fallback){
-
-  try{
-
-    return raw ? JSON.parse(raw) : fallback;
-
-  }catch(error){
-
-    return fallback;
-
-  }
-
-}
-
-
-function defaults(){
-
-  const providers = {};
-
-  Object.keys(PROVIDERS).forEach(function(name){
-
-    providers[name] = {
-      key:'',
-      model:PROVIDERS[name].models[0]
-    };
-
-  });
-
-  return {
-
-    version:1,
-
-    mode:'Direct & Brief',
-
-    instructions:Object.assign({}, MODES),
-
-    providers:providers,
-
-    chatId:null,
-
-    chats:[],
-
-    council:{
-      chairman:'',
-      round2:false
-    },
-
-    styleProfile:'',
-
-    promptCount:0
-
-  };
-
-}
-
-
-let state = loadState();
-
-
-function loadState(){
-
-  const defaultsState = defaults();
-
-  const parsed = safeParse(
-    localStorage.getItem(STORAGE_KEY),
-    null
-  );
-
-  if(
-    !parsed ||
-    typeof parsed !== 'object'
-  ){
-
-    return defaultsState;
-
-  }
-
-
-  const result = Object.assign(
-    defaultsState,
-    parsed
-  );
-
-
-  result.instructions = Object.assign(
-    {},
-    defaultsState.instructions,
-    parsed.instructions || {}
-  );
-
-
-  result.providers = Object.assign(
-    {},
-    defaultsState.providers,
-    parsed.providers || {}
-  );
-
-
-  Object.keys(PROVIDERS).forEach(function(name){
-
-    result.providers[name] = Object.assign(
-      {},
-      defaultsState.providers[name],
-      parsed.providers &&
-      parsed.providers[name] || {}
-    );
-
-
-    if(
-      !PROVIDERS[name].models.includes(
-        result.providers[name].model
-      )
-    ){
-
-      result.providers[name].model =
-        PROVIDERS[name].models[0];
-
-    }
-
-  });
-
-
-  result.chats =
-    Array.isArray(parsed.chats)
-      ? parsed.chats
-      : [];
-
-
-  result.council = Object.assign(
-    defaultsState.council,
-    parsed.council || {}
-  );
-
-
-  return result;
-
-}
-
-
-function save(){
-
-  try{
-
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(state)
-    );
-
-  }catch(error){
-
-    setStatus(
-      'Could not save browser state. ' +
-      error.message
-    );
-
-  }
-
-}
-
-
-function uid(){
-
-  return (
-    Date.now().toString(36) +
-    '-' +
-    Math.random().toString(36).slice(2,8)
-  );
-
-}
-
-
-function setStatus(text){
-
-  document.getElementById(
-    'status'
-  ).textContent = text;
-
-}
-
-
-function escapeHtml(value){
-
-  return String(value).replace(
-    /[&<>"']/g,
-    function(character){
-
-      return {
-        '&':'&amp;',
-        '<':'&lt;',
-        '>':'&gt;',
-        '"':'&quot;',
-        "'":'&#39;'
-      }[character];
-
-    }
-  );
-
-}
-
-
-function currentChat(){
-
-  return state.chats.find(
-    function(chat){
-      return chat.id === state.chatId;
-    }
-  ) || null;
-
-}
-
-
-function newChat(){
-
-  const chat = {
-
-    id:uid(),
-
-    title:'New Chat',
-
-    created:Date.now(),
-
-    updated:Date.now(),
-
-    messages:[]
-
-  };
-
-
-  state.chats.unshift(chat);
-
-  state.chatId = chat.id;
-
-  save();
-
-  render();
-
-  renderChats();
-
-}
-
-
-function ensureChat(){
-
-  if(!currentChat()){
-
-    newChat();
-
-  }
-
-}
-
-
-function render(){
-
-  const box =
-    document.getElementById('messages');
-
-  const chat = currentChat();
-
-
-  if(
-    !chat ||
-    !chat.messages.length
-  ){
-
-    box.innerHTML =
-      '<div class="empty">' +
-      'Start a conversation. Your chats stay in this browser.' +
-      '</div>';
-
-    return;
-
-  }
-
-
-  box.innerHTML = chat.messages.map(
-    function(message){
-
-      if(message.type === 'log'){
-
-        return (
-          '<details class="log">' +
-
-          '<summary>' +
-          escapeHtml(
-            message.label || 'Deliberation log'
-          ) +
-          '</summary>' +
-
-          '<pre>' +
-          escapeHtml(message.content) +
-          '</pre>' +
-
-          '</details>'
-        );
-
-      }
-
-
-      return (
-
-        '<div class="msg ' +
-
-        (
-          message.role === 'user'
-            ? 'user'
-            : message.error
-              ? 'error'
-              : 'assistant'
-        ) +
-
-        '">' +
-
-        '<div class="meta">' +
-
-        escapeHtml(
-          message.label ||
-          (
-            message.role === 'user'
-              ? 'You'
-              : 'LeoAI'
-          )
-        ) +
-
-        '</div>' +
-
-        escapeHtml(message.content) +
-
-        '</div>'
-
-      );
-
-    }
-  ).join('');
-
-
-  window.scrollTo(
-    0,
-    document.body.scrollHeight
-  );
-
-}
-
-
-function renderChats(){
-
-  const box =
-    document.getElementById('chatList');
-
-
-  if(!state.chats.length){
-
-    box.innerHTML =
-      '<div class="empty" style="padding:30px">' +
-      'No saved chats yet.' +
-      '</div>';
-
-    return;
-
-  }
-
-
-  box.innerHTML = state.chats.map(
-    function(chat){
-
-      return (
-
-        '<div class="chat-item">' +
-
-        '<button ' +
-        'class="chat-open" ' +
-        'data-open="' +
-        escapeHtml(chat.id) +
-        '" ' +
-        'type="button">' +
-
-        '<strong>' +
-        escapeHtml(chat.title) +
-        '</strong>' +
-
-        '<small>' +
-        new Date(
-          chat.updated
-        ).toLocaleString() +
-        '</small>' +
-
-        '</button>' +
-
-        '<button ' +
-        'class="btn danger" ' +
-        'data-delete="' +
-        escapeHtml(chat.id) +
-        '" ' +
-        'type="button">' +
-
-        'Delete' +
-
-        '</button>' +
-
-        '</div>'
-
-      );
-
-    }
-  ).join('');
-
-
-  box.querySelectorAll(
-    '[data-open]'
-  ).forEach(function(button){
-
-    button.onclick = function(){
-
-      state.chatId =
-        button.dataset.open;
-
-      save();
-
-      render();
-
-      closeChats();
-
-    };
-
-  });
-
-
-  box.querySelectorAll(
-    '[data-delete]'
-  ).forEach(function(button){
-
-    button.onclick = function(){
-
-      deleteChat(
-        button.dataset.delete
-      );
-
-    };
-
-  });
-
-}
-
-
-function deleteChat(id){
-
-  state.chats =
-    state.chats.filter(
-      function(chat){
-        return chat.id !== id;
-      }
-    );
-
-
-  if(state.chatId === id){
-
-    state.chatId =
-      state.chats[0]?.id || null;
-
-  }
-
-
-  save();
-
-  render();
-
-  renderChats();
-
-}
-
-
-function openChats(){
-
-  renderChats();
-
-  document
-    .getElementById('chatsModal')
-    .classList.add('open');
-
-}
-
-
-function closeChats(){
-
-  document
-    .getElementById('chatsModal')
-    .classList.remove('open');
-
-}
-
-
-function openSettings(){
-
-  renderSettings();
-
-  document
-    .getElementById('settingsPanel')
-    .classList.add('open');
-
-}
-
-
-function closeSettings(){
-
-  document
-    .getElementById('settingsPanel')
-    .classList.remove('open');
-
-}
-
-
-function renderSettings(){
-
-  const mode =
-    document.getElementById('taskMode');
-
-
-  mode.innerHTML =
-    Object.keys(MODES).map(
-      function(name){
-
-        return (
-          '<option>' +
-          escapeHtml(name) +
-          '</option>'
-        );
-
-      }
-    ).join('');
-
-
-  mode.value = state.mode;
-
-
-  document.getElementById(
-    'systemInstruction'
-  ).value =
-    state.instructions[state.mode] ||
-    MODES[state.mode];
-
-
-  const providerBox =
-    document.getElementById('providers');
-
-
-  providerBox.innerHTML =
-    Object.entries(PROVIDERS).map(
-      function(entry){
-
-        const name = entry[0];
-
-        const provider = entry[1];
-
-        const saved =
-          state.providers[name];
-
-
-        return (
-
-          '<div class="provider">' +
-
-          '<div class="provider-title">' +
-
-          '<span>' +
-          escapeHtml(name) +
-          '</span>' +
-
-          '<span class="pill">' +
-          (
-            saved.key
-              ? 'Key saved'
-              : 'No key'
-          ) +
-          '</span>' +
-
-          '</div>' +
-
-          '<small>' +
-          escapeHtml(
-            provider.endpoint
-          ) +
-          '</small>' +
-
-          '<div class="field">' +
-
-          '<label>API Key</label>' +
-
-          '<input ' +
-          'type="password" ' +
-          'data-key="' +
-          escapeHtml(name) +
-          '" ' +
-          'value="' +
-          escapeHtml(saved.key) +
-          '" ' +
-          'autocomplete="off" ' +
-          'placeholder="Paste your key">' +
-
-          '</div>' +
-
-          '<div class="field">' +
-
-          '<label>Model</label>' +
-
-          '<select data-model="' +
-          escapeHtml(name) +
-          '">' +
-
-          provider.models.map(
-            function(model){
-
-              return (
-                '<option>' +
-                escapeHtml(model) +
-                '</option>'
-              );
-
-            }
-          ).join('') +
-
-          '</select>' +
-
-          '</div>' +
-
-          '</div>'
-
-        );
-
-      }
-    ).join('');
-
-
-  providerBox.querySelectorAll(
-    '[data-model]'
-  ).forEach(function(select){
-
-    select.value =
-      state.providers[
-        select.dataset.model
-      ].model;
-
-
-    select.onchange =
-      function(){
-
-        state.providers[
-          select.dataset.model
-        ].model = select.value;
-
-        save();
-
-      };
-
-  });
-
-
-  providerBox.querySelectorAll(
-    '[data-key]'
-  ).forEach(function(input){
-
-    input.onchange =
-      function(){
-
-        state.providers[
-          input.dataset.key
-        ].key = input.value.trim();
-
-        save();
-
-        renderSettings();
-
-      };
-
-  });
-
-
-  const chairman =
-    document.getElementById('chairman');
-
-
-  const chairmanOptions = [];
-
-
-  Object.entries(PROVIDERS)
-    .forEach(function(entry){
-
-      const name = entry[0];
-
-      const provider = entry[1];
-
-
-      provider.models.forEach(
-        function(model){
-
-          chairmanOptions.push(
-
-            '<option value="' +
-
-            escapeHtml(
-              name + '|' + model
-            ) +
-
-            '">' +
-
-            escapeHtml(
-              name + ' / ' + model
-            ) +
-
-            '</option>'
-
-          );
-
-        }
-      );
-
-    });
-
-
-  chairman.innerHTML =
-    chairmanOptions.join('');
-
-
-  const firstProvider =
-    Object.entries(PROVIDERS)[0];
-
-
-  const fallbackChairman =
-    firstProvider[0] +
-    '|' +
-    firstProvider[1].models[0];
-
-
-  chairman.value =
-    state.council.chairman ||
-    fallbackChairman;
-
-
-  document.getElementById(
-    'round2'
-  ).checked =
-    !!state.council.round2;
-
-
-  document.getElementById(
-    'styleProfile'
-  ).textContent =
-    state.styleProfile ||
-    'No learned style yet. It updates after every 5 prompts.';
-
-}
-
-
-function buildSystem(){
-
-  const base =
-    state.instructions[state.mode] ||
-    MODES[state.mode];
-
-
-  const style =
-    state.styleProfile
-      ? '\n\nLearned style profile from prior prompts:\n' +
-        state.styleProfile
-      : '';
-
-
-  return base + style;
-
-}
-
-
-function addMessage(
-  role,
-  content,
-  label,
-  error
-){
-
-  const chat = currentChat();
-
-  if(!chat)return;
-
-
-  chat.messages.push({
-
-    role:role,
-
-    content:content,
-
-    label:label,
-
-    error:!!error
-
-  });
-
-
-  chat.updated = Date.now();
-
-
-  if(
-    role === 'user' &&
-    chat.title === 'New Chat'
-  ){
-
-    chat.title =
-      content.slice(0,48) ||
-      'New Chat';
-
-  }
-
-
-  save();
-
-  render();
-
-}
-
-
-function extractGemini(data){
-
-  return (
-    data?.candidates?.[0]
-      ?.content
-      ?.parts
-      ?.map(function(part){
-        return part.text || '';
-      })
-      .join('') ||
-    ''
-  );
-
-}
-
-
-function extractOpenAI(data){
-
-  return (
-    data?.choices?.[0]
-      ?.message
-      ?.content ||
-    ''
-  );
-
-}
-
-
-async function callProvider(
-  name,
-  messages,
-  modelOverride
-){
-
-  const provider =
-    PROVIDERS[name];
-
-  const config =
-    state.providers[name];
-
-
-  if(!config?.key){
-
-    throw new Error(
-      name +
-      ' has no saved API key.'
-    );
-
-  }
-
-
-  const model =
-    modelOverride ||
-    config.model;
-
-
-  const systemMessage =
-    messages.find(
-      function(message){
-        return message.role === 'system';
-      }
-    );
-
-
-  const system =
-    systemMessage?.content || '';
-
-
-  const chatMessages =
-    messages.filter(
-      function(message){
-        return message.role !== 'system';
-      }
-    );
-
-
-  if(provider.kind === 'gemini'){
-
-    const url =
-      provider.endpoint
-        .replace(
-          '{model}',
-          encodeURIComponent(model)
-        )
-        .replace(
-          '{key}',
-          encodeURIComponent(config.key)
-        );
-
-
-    const body = {
-
-      systemInstruction:{
-        parts:[
-          {
-            text:system
-          }
-        ]
-      },
-
-      contents:
-        chatMessages.map(
-          function(message){
-
-            return {
-
-              role:
-                message.role === 'assistant'
-                  ? 'model'
-                  : 'user',
-
-              parts:[
-                {
-                  text:message.content
-                }
-              ]
-
-            };
-
-          }
-        ),
-
-      generationConfig:{
-        temperature:.4
-      }
-
-    };
-
-
-    const response =
-      await fetch(
-        url,
+      var PROVIDERS = [
         {
-          method:'POST',
-          headers:{
-            'Content-Type':
-              'application/json'
-          },
-          body:JSON.stringify(body)
+          id: "gemini",
+          name: "Gemini",
+          type: "gemini",
+          endpoint: "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}",
+          models: [
+            "gemini-3.5-flash-lite",
+            "gemini-3-flash",
+            "gemini-3-pro"
+          ]
+        },
+        {
+          id: "grok",
+          name: "xAI Grok",
+          type: "openai",
+          endpoint: "https://api.x.ai/v1/chat/completions",
+          models: [
+            "grok-4.1-fast",
+            "grok-4.5",
+            "grok-3-mini"
+          ]
+        },
+        {
+          id: "openrouter",
+          name: "OpenRouter",
+          type: "openai",
+          endpoint: "https://openrouter.ai/api/v1/chat/completions",
+          models: [
+            "openrouter/free",
+            "meta-llama/llama-3.2-3b-instruct:free",
+            "qwen/qwen-2.5-7b-instruct:free",
+            "google/gemma-2-9b-it:free"
+          ]
+        },
+        {
+          id: "groq",
+          name: "Groq",
+          type: "openai",
+          endpoint: "https://api.groq.com/openai/v1/chat/completions",
+          models: [
+            "llama-3.3-70b-versatile",
+            "llama-3.1-8b-instant",
+            "qwen/qwen3-32b",
+            "gemma2-9b-it"
+          ]
         }
-      );
-
-
-    const data =
-      await response
-        .json()
-        .catch(function(){
-          return {};
-        });
-
-
-    if(!response.ok){
-
-      throw new Error(
-        data?.error?.message ||
-        'Gemini HTTP ' +
-        response.status
-      );
-
-    }
-
-
-    const output =
-      extractGemini(data);
-
-
-    if(!output){
-
-      throw new Error(
-        'Gemini returned no text.'
-      );
-
-    }
-
-
-    return output;
-
-  }
-
-
-  const headers = {
-
-    'Content-Type':
-      'application/json',
-
-    'Authorization':
-      'Bearer ' + config.key
-
-  };
-
-
-  if(name === 'OpenRouter'){
-
-    headers['HTTP-Referer'] =
-      location.href;
-
-  }
-
-
-  const body = {
-
-    model:model,
-
-    messages:[
-      {
-        role:'system',
-        content:system
-      },
-      ...chatMessages
-    ],
-
-    temperature:.4
-
-  };
-
-
-  const response =
-    await fetch(
-      provider.endpoint,
-      {
-        method:'POST',
-        headers:headers,
-        body:JSON.stringify(body)
-      }
-    );
-
-
-  const data =
-    await response
-      .json()
-      .catch(function(){
-        return {};
-      });
-
-
-  if(!response.ok){
-
-    throw new Error(
-      data?.error?.message ||
-      'HTTP ' +
-      response.status
-    );
-
-  }
-
-
-  const output =
-    extractOpenAI(data);
-
-
-  if(!output){
-
-    throw new Error(
-      name +
-      ' returned no text.'
-    );
-
-  }
-
-
-  return output;
-
-}
-
-
-async function send(){
-
-  const input =
-    document.getElementById('prompt');
-
-
-  const text =
-    input.value.trim();
-
-
-  if(!text)return;
-
-
-  input.value = '';
-
-  input.style.height = 'auto';
-
-
-  ensureChat();
-
-
-  addMessage(
-    'user',
-    text,
-    'You'
-  );
-
-
-  state.promptCount =
-    (state.promptCount || 0) + 1;
-
-
-  save();
-
-
-  if(
-    state.promptCount % 5 === 0
-  ){
-
-    await learnStyle();
-
-  }
-
-
-  const councilMode =
-    window.__mode === 'council';
-
-
-  setStatus(
-    councilMode
-      ? 'Council is thinking...'
-      : 'Thinking...'
-  );
-
-
-  const sendButton =
-    document.getElementById('sendBtn');
-
-
-  sendButton.disabled = true;
-
-
-  try{
-
-    if(councilMode){
-
-      await council(text);
-
-    }else{
-
-      await single(text);
-
-    }
-
-  }catch(error){
-
-    addMessage(
-      'assistant',
-      'Error: ' + error.message,
-      'LeoAI',
-      true
-    );
-
-  }finally{
-
-    sendButton.disabled = false;
-
-    setStatus('Ready');
-
-  }
-
-}
-
-
-async function single(text){
-
-  const enabled =
-    Object.keys(PROVIDERS)
-      .filter(function(name){
-
-        return state.providers[name].key;
-
-      });
-
-
-  if(!enabled.length){
-
-    throw new Error(
-      'No API key is saved. ' +
-      'Open Rules & Key and add at least one provider key.'
-    );
-
-  }
-
-
-  const providerName =
-    enabled[0];
-
-
-  const chat =
-    currentChat();
-
-
-  const messages = [
-
-    {
-      role:'system',
-      content:buildSystem()
-    },
-
-    ...chat.messages
-      .filter(function(message){
-
-        return (
-          message.role === 'user' ||
-          message.role === 'assistant'
-        );
-
-      })
-      .map(function(message){
-
-        return {
-
-          role:message.role,
-
-          content:message.content
-
-        };
-
-      })
-
-  ];
-
-
-  const output =
-    await callProvider(
-      providerName,
-      messages
-    );
-
-
-  addMessage(
-    'assistant',
-    output,
-    'LeoAI / ' + providerName
-  );
-
-}
-
-
-async function council(text){
-
-  const enabled =
-    Object.keys(PROVIDERS)
-      .filter(function(name){
-
-        return state.providers[name].key;
-
-      });
-
-
-  if(!enabled.length){
-
-    throw new Error(
-      'Council needs at least one saved provider key.'
-    );
-
-  }
-
-
-  const chat =
-    currentChat();
-
-
-  const baseMessages = [
-
-    {
-      role:'system',
-      content:buildSystem()
-    },
-
-    ...chat.messages
-      .filter(function(message){
-
-        return (
-          message.role === 'user' ||
-          message.role === 'assistant'
-        );
-
-      })
-      .slice(0,-1)
-      .map(function(message){
-
-        return {
-
-          role:message.role,
-
-          content:message.content
-
-        };
-
-      }),
-
-    {
-      role:'user',
-      content:text
-    }
-
-  ];
-
-
-  const results =
-    await Promise.allSettled(
-
-      enabled.map(
-        function(name){
-
-          return callProvider(
-            name,
-            baseMessages
-          );
-
+      ];
+
+      var TASK_MODES = [
+        {
+          id: "direct",
+          label: "Direct & Brief",
+          defaultPrompt: "Be concise, direct, and practical. Lead with the answer, skip filler, and use short bullet points only when they add clarity."
+        },
+        {
+          id: "bs8110",
+          label: "Civil Eng BS 8110",
+          defaultPrompt: "You are a chartered structural/civil engineer working to BS 8110 (Part 1, 2, and 3). State assumptions clearly, cite relevant BS 8110 clauses and partial safety factors, show step-by-step calculations with SI units, and highlight serviceability, reinforcement detailing, and safety checks."
+        },
+        {
+          id: "code_mt5",
+          label: "Code & MT5",
+          defaultPrompt: "You are an expert software and MQL5 / MetaTrader 5 developer. Provide clean, production-safe, copy-pasteable code with explicit error handling, proper tick/order/position checks, and brief notes on edge cases."
+        },
+        {
+          id: "report",
+          label: "Report Format",
+          defaultPrompt: "Structure your response as a formal, well-organized professional report with an Executive Summary, numbered sections, clear headings, key findings or calculations, and actionable recommendations."
         }
-      )
+      ];
 
-    );
-
-
-  const answers = [];
-
-  const log = [];
-
-
-  results.forEach(
-    function(result,index){
-
-      const providerName =
-        enabled[index];
-
-
-      if(
-        result.status ===
-        'fulfilled'
-      ){
-
-        answers.push({
-
-          provider:providerName,
-
-          text:result.value
-
-        });
-
-
-        log.push(
-          providerName +
-          ' succeeded.'
-        );
-
-      }else{
-
-        log.push(
-          providerName +
-          ' failed: ' +
-          result.reason.message
-        );
-
+      function buildDefaultState() {
+        var models = {};
+        var keys = {};
+        var i;
+        for (i = 0; i < PROVIDERS.length; i += 1) {
+          models[PROVIDERS[i].id] = PROVIDERS[i].models[0];
+          keys[PROVIDERS[i].id] = "";
+        }
+        var systemRules = {};
+        for (i = 0; i < TASK_MODES.length; i += 1) {
+          systemRules[TASK_MODES[i].id] = TASK_MODES[i].defaultPrompt;
+        }
+        var firstChat = createChatObject();
+        return {
+          appMode: "single",
+          taskMode: "direct",
+          singleProvider: "gemini",
+          chairmanProvider: "gemini",
+          chairmanModel: PROVIDERS[0].models[0],
+          councilPeerCritique: true,
+          keys: keys,
+          models: models,
+          systemRules: systemRules,
+          styleProfile: "",
+          promptCount: 0,
+          chats: [firstChat],
+          activeChatId: firstChat.id
+        };
       }
 
-    }
-  );
+      function createChatObject() {
+        var id = "chat_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+        return {
+          id: id,
+          title: "New Chat",
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          messages: []
+        };
+      }
 
+      function safeLoadState() {
+        var defaults = buildDefaultState();
+        var raw = null;
+        try {
+          raw = localStorage.getItem(STORAGE_KEY);
+        } catch (e) {
+          return defaults;
+        }
+        if (!raw) {
+          return defaults;
+        }
+        var parsed = null;
+        try {
+          parsed = JSON.parse(raw);
+        } catch (e) {
+          return defaults;
+        }
+        if (!parsed || typeof parsed !== "object") {
+          return defaults;
+        }
 
-  if(!answers.length){
-
-    throw new Error(
-      'Every configured provider failed. ' +
-      log.join(' ')
-    );
-
-  }
-
-
-  let critiques = [];
-
-
-  if(
-    state.council.round2 &&
-    answers.length > 1
-  ){
-
-    const critiquePrompt =
-
-      'Review these peer answers. ' +
-      'Identify useful points, conflicts, ' +
-      'unsupported claims and what the chairman ' +
-      'should preserve.\n\n' +
-
-      answers.map(function(answer){
-
-        return (
-          '[' +
-          answer.provider +
-          ']\n' +
-          answer.text
-        );
-
-      }).join('\n\n');
-
-
-    const critiqueResults =
-      await Promise.allSettled(
-
-        enabled.map(
-          function(name){
-
-            return callProvider(
-
-              name,
-
-              [
-                {
-                  role:'system',
-                  content:buildSystem()
-                },
-
-                {
-                  role:'user',
-                  content:critiquePrompt
-                }
-              ],
-
-              state.providers[name].model
-
-            );
-
+        if (parsed.appMode === "single" || parsed.appMode === "council") {
+          defaults.appMode = parsed.appMode;
+        }
+        if (typeof parsed.taskMode === "string" && getTaskMode(parsed.taskMode)) {
+          defaults.taskMode = parsed.taskMode;
+        }
+        if (typeof parsed.singleProvider === "string" && getProvider(parsed.singleProvider)) {
+          defaults.singleProvider = parsed.singleProvider;
+        }
+        if (typeof parsed.chairmanProvider === "string" && getProvider(parsed.chairmanProvider)) {
+          defaults.chairmanProvider = parsed.chairmanProvider;
+        }
+        if (typeof parsed.chairmanModel === "string" && parsed.chairmanModel.trim()) {
+          defaults.chairmanModel = parsed.chairmanModel;
+        }
+        if (typeof parsed.councilPeerCritique === "boolean") {
+          defaults.councilPeerCritique = parsed.councilPeerCritique;
+        }
+        if (parsed.keys && typeof parsed.keys === "object") {
+          for (var i = 0; i < PROVIDERS.length; i += 1) {
+            var pid = PROVIDERS[i].id;
+            if (typeof parsed.keys[pid] === "string") {
+              defaults.keys[pid] = parsed.keys[pid];
+            }
           }
-        )
+        }
+        if (parsed.models && typeof parsed.models === "object") {
+          for (var j = 0; j < PROVIDERS.length; j += 1) {
+            var p = PROVIDERS[j];
+            if (typeof parsed.models[p.id] === "string" && p.models.indexOf(parsed.models[p.id]) !== -1) {
+              defaults.models[p.id] = parsed.models[p.id];
+            }
+          }
+        }
+        if (parsed.systemRules && typeof parsed.systemRules === "object") {
+          for (var k = 0; k < TASK_MODES.length; k += 1) {
+            var tid = TASK_MODES[k].id;
+            if (typeof parsed.systemRules[tid] === "string") {
+              defaults.systemRules[tid] = parsed.systemRules[tid];
+            }
+          }
+        }
+        if (typeof parsed.styleProfile === "string") {
+          defaults.styleProfile = parsed.styleProfile;
+        }
+        if (typeof parsed.promptCount === "number" && isFinite(parsed.promptCount) && parsed.promptCount >= 0) {
+          defaults.promptCount = Math.floor(parsed.promptCount);
+        }
+        if (Array.isArray(parsed.chats) && parsed.chats.length > 0) {
+          var validChats = [];
+          for (var c = 0; c < parsed.chats.length; c += 1) {
+            var item = parsed.chats[c];
+            if (item && typeof item === "object" && typeof item.id === "string") {
+              validChats.push({
+                id: item.id,
+                title: typeof item.title === "string" ? item.title : "New Chat",
+                createdAt: typeof item.createdAt === "number" ? item.createdAt : Date.now(),
+                updatedAt: typeof item.updatedAt === "number" ? item.updatedAt : Date.now(),
+                messages: Array.isArray(item.messages) ? item.messages : []
+              });
+            }
+          }
+          if (validChats.length > 0) {
+            defaults.chats = validChats;
+          }
+        }
+        if (typeof parsed.activeChatId === "string") {
+          var found = defaults.chats.some(function (ch) { return ch.id === parsed.activeChatId; });
+          defaults.activeChatId = found ? parsed.activeChatId : defaults.chats[0].id;
+        } else {
+          defaults.activeChatId = defaults.chats[0].id;
+        }
+        return defaults;
+      }
 
-      );
+      var state = safeLoadState();
+      var isBusy = false;
+      var editingRuleMode = state.taskMode;
 
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage quota / private mode errors
+        }
+      }
 
-    critiqueResults.forEach(
-      function(result,index){
+      function getProvider(id) {
+        for (var i = 0; i < PROVIDERS.length; i += 1) {
+          if (PROVIDERS[i].id === id) {
+            return PROVIDERS[i];
+          }
+        }
+        return null;
+      }
 
-        if(
-          result.status ===
-          'fulfilled'
-        ){
+      function getTaskMode(id) {
+        for (var i = 0; i < TASK_MODES.length; i += 1) {
+          if (TASK_MODES[i].id === id) {
+            return TASK_MODES[i];
+          }
+        }
+        return null;
+      }
 
-          critiques.push({
+      function getActiveChat() {
+        for (var i = 0; i < state.chats.length; i += 1) {
+          if (state.chats[i].id === state.activeChatId) {
+            return state.chats[i];
+          }
+        }
+        var fallback = createChatObject();
+        state.chats.unshift(fallback);
+        state.activeChatId = fallback.id;
+        saveState();
+        return fallback;
+      }
 
-            provider:enabled[index],
+      function getConfiguredProviders() {
+        return PROVIDERS.filter(function (p) {
+          return typeof state.keys[p.id] === "string" && state.keys[p.id].trim().length > 0;
+        });
+      }
 
-            text:result.value
+      function getActiveSystemPrompt() {
+        var rule = (state.systemRules[state.taskMode] || "").trim();
+        var style = (state.styleProfile || "").trim();
+        if (style) {
+          return rule + "\n\nUser Style Profile:\n" + style;
+        }
+        return rule;
+      }
 
+      /* HTML Escaping & Safe Lightweight Formatter */
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function formatMessageText(text) {
+        var src = String(text || "");
+        var parts = src.split("```");
+        var html = "";
+        for (var i = 0; i < parts.length; i += 1) {
+          if (i % 2 === 1) {
+            var codeContent = parts[i].replace(/^[a-zA-Z0-9_+-]+\n/, "");
+            html += "<pre><code>" + escapeHtml(codeContent) + "</code></pre>";
+          } else {
+            var segment = escapeHtml(parts[i]);
+            segment = segment.replace(/`([^`\n]+)`/g, "<code>$1</code>");
+            segment = segment.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+            segment = segment.replace(/\n/g, "<br>");
+            html += segment;
+          }
+        }
+        return html;
+      }
+
+      /* API Transport */
+      function callProvider(provider, model, apiKey, systemPrompt, messages) {
+        if (provider.type === "gemini") {
+          return callGemini(provider, model, apiKey, systemPrompt, messages);
+        }
+        return callOpenAICompat(provider, model, apiKey, systemPrompt, messages);
+      }
+
+      function callGemini(provider, model, apiKey, systemPrompt, messages) {
+        var url = provider.endpoint
+          .replace("{model}", encodeURIComponent(model))
+          .replace("{key}", encodeURIComponent(apiKey.trim()));
+
+        var contents = [];
+        for (var i = 0; i < messages.length; i += 1) {
+          var m = messages[i];
+          var role = m.role === "assistant" ? "model" : "user";
+          if (contents.length > 0 && contents[contents.length - 1].role === role) {
+            contents[contents.length - 1].parts[0].text += "\n\n" + m.content;
+          } else {
+            contents.push({
+              role: role,
+              parts: [{ text: String(m.content || "") }]
+            });
+          }
+        }
+        if (contents.length === 0) {
+          contents.push({ role: "user", parts: [{ text: "Hello" }] });
+        }
+
+        var payload = {
+          contents: contents,
+          generationConfig: { temperature: 0.7 }
+        };
+        if (systemPrompt && systemPrompt.trim()) {
+          payload.systemInstruction = {
+            parts: [{ text: systemPrompt.trim() }]
+          };
+        }
+
+        return fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        }).then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (data) {
+            if (!res.ok) {
+              var msg = (data && data.error && data.error.message) ? data.error.message : ("HTTP " + res.status);
+              throw new Error(msg);
+            }
+            var cand = data && data.candidates && data.candidates[0];
+            var parts = cand && cand.content && cand.content.parts;
+            if (!Array.isArray(parts) || parts.length === 0) {
+              var reason = (cand && cand.finishReason) ? ("Finish reason: " + cand.finishReason) : "Empty response from Gemini";
+              throw new Error(reason);
+            }
+            return parts.map(function (p) { return p.text || ""; }).join("");
+          });
+        });
+      }
+
+      function callOpenAICompat(provider, model, apiKey, systemPrompt, messages) {
+        var apiMessages = [];
+        if (systemPrompt && systemPrompt.trim()) {
+          apiMessages.push({ role: "system", content: systemPrompt.trim() });
+        }
+        for (var i = 0; i < messages.length; i += 1) {
+          apiMessages.push({
+            role: messages[i].role === "assistant" ? "assistant" : "user",
+            content: String(messages[i].content || "")
+          });
+        }
+
+        var headers = {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + apiKey.trim()
+        };
+        if (provider.id === "openrouter") {
+          headers["HTTP-Referer"] = window.location.origin;
+          headers["X-Title"] = "LeoAI";
+        }
+
+        return fetch(provider.endpoint, {
+          method: "POST",
+          headers: headers,
+          body: JSON.stringify({
+            model: model,
+            messages: apiMessages
+          })
+        }).then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (data) {
+            if (!res.ok) {
+              var msg = (data && data.error && data.error.message)
+                ? data.error.message
+                : (typeof data.error === "string" ? data.error : ("HTTP " + res.status));
+              throw new Error(msg);
+            }
+            var choice = data && data.choices && data.choices[0];
+            var content = choice && choice.message && choice.message.content;
+            if (Array.isArray(content)) {
+              content = content.map(function (item) {
+                return typeof item === "string" ? item : (item && item.text ? item.text : "");
+              }).join("");
+            }
+            if (typeof content !== "string" || !content.trim()) {
+              throw new Error("Empty response from " + provider.name);
+            }
+            return content;
+          });
+        });
+      }
+
+      /* Execution Flows */
+      function runSingleTurn(chat) {
+        var provider = getProvider(state.singleProvider);
+        var key = (state.keys[provider.id] || "").trim();
+        if (!key) {
+          var configured = getConfiguredProviders();
+          if (configured.length === 0) {
+            return Promise.reject(new Error("No API key saved. Open Rules & Key to add at least one provider key."));
+          }
+          provider = configured[0];
+          state.singleProvider = provider.id;
+          key = state.keys[provider.id].trim();
+          saveState();
+          renderControls();
+        }
+        var model = state.models[provider.id] || provider.models[0];
+        var sys = getActiveSystemPrompt();
+        var history = chat.messages.map(function (m) {
+          return { role: m.role, content: m.content };
+        });
+
+        return callProvider(provider, model, key, sys, history).then(function (text) {
+          return {
+            content: text,
+            meta: provider.name + " / " + model,
+            deliberation: null
+          };
+        });
+      }
+
+      function runCouncilTurn(chat) {
+        var configured = getConfiguredProviders();
+        if (configured.length === 0) {
+          return Promise.reject(new Error("Council Mode requires at least one saved API key. Open Rules & Key to configure providers."));
+        }
+
+        var sys = getActiveSystemPrompt();
+        var history = chat.messages.map(function (m) {
+          return { role: m.role, content: m.content };
+        });
+        var latestUserPrompt = history[history.length - 1].content;
+
+        // Round 1: Parallel calls across all providers with a key
+        var round1Promises = configured.map(function (provider) {
+          var model = state.models[provider.id] || provider.models[0];
+          var key = state.keys[provider.id].trim();
+          return callProvider(provider, model, key, sys, history).then(function (text) {
+            return {
+              providerId: provider.id,
+              providerName: provider.name,
+              model: model,
+              ok: true,
+              text: text
+            };
+          }).catch(function (err) {
+            return {
+              providerId: provider.id,
+              providerName: provider.name,
+              model: model,
+              ok: false,
+              error: err && err.message ? err.message : "Request failed"
+            };
+          });
+        });
+
+        return Promise.allSettled(round1Promises).then(function (settled1) {
+          var round1 = settled1.map(function (s) {
+            return s.status === "fulfilled" ? s.value : {
+              providerId: "unknown",
+              providerName: "Provider",
+              model: "",
+              ok: false,
+              error: "Unexpected failure"
+            };
           });
 
-        }
-
-      }
-    );
-
-
-    log.push(
-      'Round 2 completed: ' +
-      critiques.length +
-      ' critique(s).'
-    );
-
-  }
-
-
-  const chairmanParts =
-    state.council.chairman
-      ? state.council.chairman.split('|')
-      : [];
-
-
-  let chairmanName =
-    chairmanParts[0];
-
-
-  let chairmanModel =
-    chairmanParts[1];
-
-
-  if(
-    !chairmanName ||
-    !state.providers[chairmanName]?.key
-  ){
-
-    chairmanName =
-      answers[0].provider;
-
-    chairmanModel =
-      state.providers[
-        chairmanName
-      ].model;
-
-  }
-
-
-  const synthesis =
-
-    'You are the Chairman. ' +
-    'Synthesize a single accurate final answer ' +
-    'from the peer responses. ' +
-    'Do not mention internal keys or fabricate consensus. ' +
-    'Resolve conflicts using reasoning.\n\n' +
-
-    'PEER RESPONSES:\n' +
-
-    answers.map(function(answer){
-
-      return (
-        '[' +
-        answer.provider +
-        ']\n' +
-        answer.text
-      );
-
-    }).join('\n\n') +
-
-    (
-
-      critiques.length
-
-        ? '\n\nROUND 2 CRITIQUES:\n' +
-
-          critiques.map(function(critique){
-
-            return (
-              '[' +
-              critique.provider +
-              ']\n' +
-              critique.text
-            );
-
-          }).join('\n\n')
-
-        : ''
-
-    );
-
-
-  const finalAnswer =
-    await callProvider(
-
-      chairmanName,
-
-      [
-        {
-          role:'system',
-          content:buildSystem()
-        },
-
-        {
-          role:'user',
-          content:synthesis
-        }
-      ],
-
-      chairmanModel
-
-    );
-
-
-  addMessage(
-    'assistant',
-    finalAnswer,
-    'Council / Chairman: ' +
-    chairmanName
-  );
-
-
-  const current =
-    currentChat();
-
-
-  current.messages.push({
-
-    type:'log',
-
-    content:
-      log.join('\n') +
-      '\n\nProviders consulted: ' +
-      answers.map(function(answer){
-
-        return answer.provider;
-
-      }).join(', '),
-
-    label:'Deliberation log'
-
-  });
-
-
-  save();
-
-  render();
-
-}
-
-
-async function learnStyle(){
-
-  const chat =
-    currentChat();
-
-
-  if(
-    !chat ||
-    !chat.messages.length
-  ){
-
-    return;
-
-  }
-
-
-  const recent =
-    chat.messages
-      .filter(function(message){
-
-        return message.role === 'user';
-
-      })
-      .slice(-5)
-      .map(function(message){
-
-        return message.content;
-
-      })
-      .join('\n---\n');
-
-
-  const enabled =
-    Object.keys(PROVIDERS)
-      .filter(function(name){
-
-        return state.providers[name].key;
-
-      });
-
-
-  if(!enabled.length){
-
-    return;
-
-  }
-
-
-  try{
-
-    const output =
-      await callProvider(
-
-        enabled[0],
-
-        [
-          {
-            role:'system',
-            content:
-              'Infer a short practical writing preference ' +
-              'profile from these user prompts. ' +
-              'Describe only observable preferences such ' +
-              'as desired depth, tone, structure and formatting. ' +
-              'Do not infer sensitive personal traits. ' +
-              'Return 4 to 7 bullet-like lines.'
-          },
-
-          {
-            role:'user',
-            content:recent
+          var successes = round1.filter(function (r) { return r.ok; });
+          if (successes.length === 0) {
+            var errs = round1.map(function (r) { return r.providerName + ": " + r.error; }).join(" | ");
+            throw new Error("All Council providers failed. " + errs);
           }
-        ]
 
-      );
+          var labels = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+          var anonymizedBlock = successes.map(function (r, idx) {
+            return "=== Response " + labels.charAt(idx) + " ===\n" + r.text;
+          }).join("\n\n");
 
+          var round2Promise;
+          if (state.councilPeerCritique && successes.length >= 2) {
+            var critiquePromises = successes.map(function (r) {
+              var provider = getProvider(r.providerId);
+              var key = state.keys[provider.id].trim();
+              var critiquePrompt =
+                "Original User Prompt:\n" + latestUserPrompt + "\n\n" +
+                "Below are anonymized draft answers from a multi-model council:\n\n" +
+                anonymizedBlock + "\n\n" +
+                "Provide a concise peer review: identify factual errors, omissions, strongest points, and what the final synthesis must include.";
+              return callProvider(provider, r.model, key, "You are a rigorous peer reviewer.", [
+                { role: "user", content: critiquePrompt }
+              ]).then(function (text) {
+                return {
+                  providerId: provider.id,
+                  providerName: provider.name,
+                  model: r.model,
+                  ok: true,
+                  text: text
+                };
+              }).catch(function (err) {
+                return {
+                  providerId: provider.id,
+                  providerName: provider.name,
+                  model: r.model,
+                  ok: false,
+                  error: err && err.message ? err.message : "Critique failed"
+                };
+              });
+            });
+            round2Promise = Promise.allSettled(critiquePromises).then(function (settled2) {
+              return settled2.map(function (s) { return s.value; });
+            });
+          } else {
+            round2Promise = Promise.resolve([]);
+          }
 
-    state.styleProfile =
-      output.slice(0,1800);
+          return round2Promise.then(function (round2) {
+            var chairProvider = getProvider(state.chairmanProvider);
+            var chairKey = chairProvider ? (state.keys[chairProvider.id] || "").trim() : "";
+            var chairModel = state.chairmanModel;
 
+            if (!chairProvider || !chairKey) {
+              chairProvider = getProvider(successes[0].providerId);
+              chairKey = state.keys[chairProvider.id].trim();
+              chairModel = state.models[chairProvider.id] || chairProvider.models[0];
+            } else if (chairProvider.models.indexOf(chairModel) === -1) {
+              chairModel = state.models[chairProvider.id] || chairProvider.models[0];
+            }
 
-    save();
+            var critiqueSection = "";
+            var validCritiques = round2.filter(function (c) { return c.ok; });
+            if (validCritiques.length > 0) {
+              critiqueSection = "\n\n=== Round 2 Peer Critiques ===\n" + validCritiques.map(function (c) {
+                return "[" + c.providerName + " / " + c.model + "]\n" + c.text;
+              }).join("\n\n");
+            }
 
+            var synthPrompt =
+              "You are the Council Chairman. Synthesize the best, most accurate final response for the user.\n\n" +
+              "User Prompt:\n" + latestUserPrompt + "\n\n" +
+              "Round 1 Council Responses:\n" + anonymizedBlock +
+              critiqueSection + "\n\n" +
+              "Produce the unified final answer directly for the user, resolving disagreements and keeping high precision.";
 
-  }catch(error){
+            return callProvider(chairProvider, chairModel, chairKey, sys, [
+              { role: "user", content: synthPrompt }
+            ]).then(function (finalText) {
+              return {
+                content: finalText,
+                meta: "Council (" + successes.length + "/" + round1.length + ") \u2022 Chairman: " + chairProvider.name + " / " + chairModel,
+                deliberation: {
+                  round1: round1,
+                  round2: round2,
+                  chairman: {
+                    providerName: chairProvider.name,
+                    model: chairModel
+                  }
+                }
+              };
+            });
+          });
+        });
+      }
 
-    /* Style learning is non-critical. */
+      function updateStyleProfile(manualTrigger) {
+        var configured = getConfiguredProviders();
+        if (configured.length === 0) {
+          return Promise.resolve();
+        }
+        var provider = getProvider(state.singleProvider);
+        if (!provider || !(state.keys[provider.id] || "").trim()) {
+          provider = configured[0];
+        }
+        var model = state.models[provider.id] || provider.models[0];
+        var key = state.keys[provider.id].trim();
 
-  }
+        var chat = getActiveChat();
+        var recentUserPrompts = chat.messages
+          .filter(function (m) { return m.role === "user"; })
+          .slice(-5)
+          .map(function (m, i) { return (i + 1) + ". " + m.content; })
+          .join("\n");
 
-}
-
-
-function setMode(mode){
-
-  window.__mode = mode;
-
-
-  document
-    .getElementById('singleBtn')
-    .classList.toggle(
-      'active',
-      mode === 'single'
-    );
-
-
-  document
-    .getElementById('councilBtn')
-    .classList.toggle(
-      'active',
-      mode === 'council'
-    );
-
-
-  setStatus(
-    mode === 'council'
-      ? 'Council mode'
-      : 'Single mode'
-  );
-
-}
-
-
-function bind(){
-
-  document
-    .getElementById('chatsBtn')
-    .onclick =
-      openChats;
-
-
-  document
-    .getElementById('closeChats')
-    .onclick =
-      closeChats;
-
-
-  document
-    .getElementById('newChatBtn')
-    .onclick =
-      function(){
-
-        newChat();
-
-        closeChats();
-
-      };
-
-
-  document
-    .getElementById('rulesBtn')
-    .onclick =
-      openSettings;
-
-
-  document
-    .getElementById('closeSettings')
-    .onclick =
-      closeSettings;
-
-
-  document
-    .getElementById('singleBtn')
-    .onclick =
-      function(){
-
-        setMode('single');
-
-      };
-
-
-  document
-    .getElementById('councilBtn')
-    .onclick =
-      function(){
-
-        setMode('council');
-
-      };
-
-
-  document
-    .getElementById('sendBtn')
-    .onclick =
-      send;
-
-
-  document
-    .getElementById('prompt')
-    .addEventListener(
-      'keydown',
-      function(event){
-
-        if(
-          event.key === 'Enter' &&
-          !event.shiftKey
-        ){
-
-          event.preventDefault();
-
-          send();
-
+        if (!recentUserPrompts) {
+          return Promise.resolve();
         }
 
+        var sys = "Analyze user prompts to maintain a brief, reusable communication style profile (3-5 concise bullet lines max: preferred tone, depth, formatting, domain conventions). Output only the updated profile text.";
+        var prompt =
+          "Existing Style Profile:\n" + (state.styleProfile.trim() || "(none)") + "\n\n" +
+          "Recent User Prompts:\n" + recentUserPrompts + "\n\n" +
+          "Return the updated Style Profile:";
+
+        return callProvider(provider, model, key, sys, [
+          { role: "user", content: prompt }
+        ]).then(function (updated) {
+          if (updated && updated.trim()) {
+            state.styleProfile = updated.trim();
+            saveState();
+            var ta = document.getElementById("style-profile-textarea");
+            if (ta) {
+              ta.value = state.styleProfile;
+            }
+          }
+        }).catch(function (err) {
+          if (manualTrigger) {
+            alert("Could not update style profile: " + (err && err.message ? err.message : "Error"));
+          }
+        });
       }
-    );
 
+      /* DOM Elements */
+      var elSubtitle = document.getElementById("app-subtitle");
+      var elBtnModeSingle = document.getElementById("btn-mode-single");
+      var elBtnModeCouncil = document.getElementById("btn-mode-council");
+      var elTaskBar = document.getElementById("task-modes-bar");
+      var elChatMessages = document.getElementById("chat-messages");
+      var elChatForm = document.getElementById("chat-form");
+      var elPromptInput = document.getElementById("prompt-input");
+      var elBtnSend = document.getElementById("btn-send");
+      var elStatusLeft = document.getElementById("status-left");
+      var elStatusRight = document.getElementById("status-right");
 
-  document
-    .getElementById('prompt')
-    .addEventListener(
-      'input',
-      function(event){
+      var elChatsBackdrop = document.getElementById("chats-modal-backdrop");
+      var elChatsList = document.getElementById("chats-list");
+      var elDrawerBackdrop = document.getElementById("drawer-backdrop");
+      var elSingleProvSelect = document.getElementById("single-provider-select");
+      var elSingleModelSelect = document.getElementById("single-model-select");
+      var elProvidersContainer = document.getElementById("providers-container");
+      var elCouncilCritique = document.getElementById("council-peer-critique");
+      var elChairProvSelect = document.getElementById("chairman-provider-select");
+      var elChairModelSelect = document.getElementById("chairman-model-select");
+      var elRulesModeSelect = document.getElementById("rules-mode-select");
+      var elRulesTextarea = document.getElementById("rules-textarea");
+      var elStyleCounter = document.getElementById("style-counter-badge");
+      var elStyleTextarea = document.getElementById("style-profile-textarea");
 
-        event.target.style.height =
-          'auto';
+      /* Rendering */
+      function renderControls() {
+        elBtnModeSingle.classList.toggle("active", state.appMode === "single");
+        elBtnModeCouncil.classList.toggle("active", state.appMode === "council");
+        elBtnModeCouncil.classList.toggle("council-active", state.appMode === "council");
 
-        event.target.style.height =
-          Math.min(
-            event.target.scrollHeight,
-            160
-          ) +
-          'px';
+        var configured = getConfiguredProviders();
+        var singleProv = getProvider(state.singleProvider) || PROVIDERS[0];
+        var singleModel = state.models[singleProv.id] || singleProv.models[0];
+        var taskObj = getTaskMode(state.taskMode) || TASK_MODES[0];
 
-      }
-    );
-
-
-  document
-    .getElementById('taskMode')
-    .onchange =
-      function(event){
-
-        state.mode =
-          event.target.value;
-
-        save();
-
-        renderSettings();
-
-      };
-
-
-  document
-    .getElementById('saveInstruction')
-    .onclick =
-      function(){
-
-        state.instructions[state.mode] =
-          document
-            .getElementById(
-              'systemInstruction'
-            )
-            .value
-            .trim() ||
-          MODES[state.mode];
-
-
-        save();
-
-        setStatus(
-          'Instructions saved'
-        );
-
-      };
-
-
-  document
-    .getElementById('resetInstruction')
-    .onclick =
-      function(){
-
-        state.instructions[state.mode] =
-          MODES[state.mode];
-
-        save();
-
-        renderSettings();
-
-      };
-
-
-  document
-    .getElementById('chairman')
-    .onchange =
-      function(event){
-
-        state.council.chairman =
-          event.target.value;
-
-        save();
-
-      };
-
-
-  document
-    .getElementById('round2')
-    .onchange =
-      function(event){
-
-        state.council.round2 =
-          event.target.checked;
-
-        save();
-
-      };
-
-
-  document
-    .getElementById('resetStyle')
-    .onclick =
-      function(){
-
-        state.styleProfile = '';
-
-        save();
-
-        renderSettings();
-
-      };
-
-
-  document
-    .getElementById('clearState')
-    .onclick =
-      function(){
-
-        if(
-          confirm(
-            'Clear all LeoAI local data?'
-          )
-        ){
-
-          localStorage.removeItem(
-            STORAGE_KEY
-          );
-
-          state = defaults();
-
-          newChat();
-
-          renderSettings();
-
-          setStatus(
-            'Local data cleared'
-          );
-
+        if (state.appMode === "single") {
+          elSubtitle.textContent = singleProv.name + " \u2022 " + taskObj.label;
+          elStatusLeft.textContent = "Single: " + singleProv.name + " (" + singleModel + ")";
+        } else {
+          elSubtitle.textContent = "Council (" + configured.length + ") \u2022 " + taskObj.label;
+          elStatusLeft.textContent = "Council: " + configured.length + " provider" + (configured.length === 1 ? "" : "s") + " ready";
         }
 
-      };
+        elStatusRight.textContent = configured.length === 0 ? "Add key in Rules & Key" : (configured.length + " key" + (configured.length === 1 ? "" : "s") + " saved");
+        elStyleCounter.textContent = (state.promptCount % 5) + " / 5";
 
+        // Task Mode pills
+        elTaskBar.innerHTML = "";
+        for (var i = 0; i < TASK_MODES.length; i += 1) {
+          (function (mode) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "task-pill" + (state.taskMode === mode.id ? " active" : "");
+            btn.textContent = mode.label;
+            btn.addEventListener("click", function () {
+              state.taskMode = mode.id;
+              editingRuleMode = mode.id;
+              saveState();
+              renderControls();
+              renderRuleEditor();
+            });
+            elTaskBar.appendChild(btn);
+          })(TASK_MODES[i]);
+        }
+      }
 
-  document
-    .getElementById('chatsModal')
-    .addEventListener(
-      'click',
-      function(event){
+      function renderChatMessages() {
+        var chat = getActiveChat();
+        elChatMessages.innerHTML = "";
 
-        if(
-          event.target.id ===
-          'chatsModal'
-        ){
-
-          closeChats();
-
+        if (!chat.messages || chat.messages.length === 0) {
+          var empty = document.createElement("div");
+          empty.className = "empty-state";
+          var configured = getConfiguredProviders();
+          empty.innerHTML =
+            "<h2>LeoAI</h2>" +
+            "<p>Zero-dependency BYOK AI workspace. Your API keys, chats, task rules, and learned style profile stay in your browser&rsquo;s <code>localStorage</code>.</p>" +
+            (configured.length === 0
+              ? "<p><strong>Get started:</strong> Tap <strong>Rules &amp; Key</strong> above to add a Gemini, xAI Grok, OpenRouter, or Groq key.</p>"
+              : "<p>Mode: <strong>" + escapeHtml(state.appMode === "council" ? "Council" : "Single") + "</strong> &bull; Task: <strong>" + escapeHtml(getTaskMode(state.taskMode).label) + "</strong></p>");
+          elChatMessages.appendChild(empty);
+          return;
         }
 
-      }
-    );
+        for (var i = 0; i < chat.messages.length; i += 1) {
+          var m = chat.messages[i];
+          var row = document.createElement("div");
+          row.className = "msg-row " + (m.role === "user" ? "user" : "assistant");
 
+          var meta = document.createElement("div");
+          meta.className = "msg-meta";
+          meta.textContent = m.role === "user" ? "You" : (m.meta || "LeoAI");
+          row.appendChild(meta);
 
-  document
-    .getElementById('settingsPanel')
-    .addEventListener(
-      'click',
-      function(event){
+          var bubble = document.createElement("div");
+          bubble.className = "msg-bubble";
+          bubble.innerHTML = formatMessageText(m.content);
 
-        if(
-          event.target.id ===
-          'settingsPanel'
-        ){
+          if (m.deliberation) {
+            bubble.appendChild(buildDeliberationNode(m.deliberation));
+          }
 
-          closeSettings();
-
+          row.appendChild(bubble);
+          elChatMessages.appendChild(row);
         }
 
+        elChatMessages.scrollTop = elChatMessages.scrollHeight;
       }
-    );
 
-}
+      function buildDeliberationNode(delib) {
+        var details = document.createElement("details");
+        details.className = "deliberation-log";
 
+        var summary = document.createElement("summary");
+        var r1Count = Array.isArray(delib.round1) ? delib.round1.length : 0;
+        var hasR2 = Array.isArray(delib.round2) && delib.round2.length > 0;
+        var chairLabel = delib.chairman ? (delib.chairman.providerName + " / " + delib.chairman.model) : "Chairman";
+        summary.textContent = "Deliberation Log (" + r1Count + " models" + (hasR2 ? " + Peer Critique" : "") + " \u2022 " + chairLabel + ")";
+        details.appendChild(summary);
 
-window.__mode = 'single';
+        if (Array.isArray(delib.round1) && delib.round1.length > 0) {
+          var h1 = document.createElement("div");
+          h1.className = "delib-section-title";
+          h1.textContent = "Round 1 Responses";
+          details.appendChild(h1);
 
-bind();
+          for (var i = 0; i < delib.round1.length; i += 1) {
+            details.appendChild(buildDelibCard(delib.round1[i]));
+          }
+        }
 
-ensureChat();
+        if (hasR2) {
+          var h2 = document.createElement("div");
+          h2.className = "delib-section-title";
+          h2.textContent = "Round 2 Peer Critiques";
+          details.appendChild(h2);
 
-render();
+          for (var j = 0; j < delib.round2.length; j += 1) {
+            details.appendChild(buildDelibCard(delib.round2[j]));
+          }
+        }
 
-renderSettings();
+        return details;
+      }
 
-})();
-</script>
+      function buildDelibCard(entry) {
+        var card = document.createElement("div");
+        card.className = "delib-card";
+        var head = document.createElement("div");
+        head.className = "delib-card-head";
+        head.textContent = entry.providerName + " (" + entry.model + ")";
+        card.appendChild(head);
 
+        var body = document.createElement("div");
+        if (entry.ok) {
+          body.innerHTML = formatMessageText(entry.text);
+        } else {
+          body.className = "delib-card-err";
+          body.textContent = "Error: " + (entry.error || "Failed");
+        }
+        card.appendChild(body);
+        return card;
+      }
+
+      function renderChatsModalList() {
+        elChatsList.innerHTML = "";
+        for (var i = 0; i < state.chats.length; i += 1) {
+          (function (chat) {
+            var row = document.createElement("div");
+            row.className = "chat-item" + (chat.id === state.activeChatId ? " active" : "");
+
+            var mainBtn = document.createElement("button");
+            mainBtn.type = "button";
+            mainBtn.className = "chat-item-main";
+
+            var title = document.createElement("div");
+            title.className = "chat-item-title";
+            title.textContent = chat.title || "New Chat";
+
+            var sub = document.createElement("div");
+            sub.className = "chat-item-sub";
+            var count = chat.messages ? chat.messages.length : 0;
+            sub.textContent = count + " message" + (count === 1 ? "" : "s");
+
+            mainBtn.appendChild(title);
+            mainBtn.appendChild(sub);
+            mainBtn.addEventListener("click", function () {
+              state.activeChatId = chat.id;
+              saveState();
+              renderChatMessages();
+              closeChatsModal();
+            });
+
+            var delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "btn btn-danger btn-sm";
+            delBtn.textContent = "Delete";
+            delBtn.addEventListener("click", function () {
+              state.chats = state.chats.filter(function (c) { return c.id !== chat.id; });
+              if (state.chats.length === 0) {
+                var fresh = createChatObject();
+                state.chats.push(fresh);
+                state.activeChatId = fresh.id;
+              } else if (state.activeChatId === chat.id) {
+                state.activeChatId = state.chats[0].id;
+              }
+              saveState();
+              renderChatsModalList();
+              renderChatMessages();
+            });
+
+            row.appendChild(mainBtn);
+            row.appendChild(delBtn);
+            elChatsList.appendChild(row);
+          })(state.chats[i]);
+        }
+      }
+
+      function populateModelSelect(selectEl, providerId, selectedModel) {
+        var provider = getProvider(providerId) || PROVIDERS[0];
+        selectEl.innerHTML = "";
+        for (var i = 0; i < provider.models.length; i += 1) {
+          var opt = document.createElement("option");
+          opt.value = provider.models[i];
+          opt.textContent = provider.models[i];
+          selectEl.appendChild(opt);
+        }
+        if (selectedModel && provider.models.indexOf(selectedModel) !== -1) {
+          selectEl.value = selectedModel;
+        } else {
+          selectEl.value = provider.models[0];
+        }
+      }
+
+      function renderDrawerSettings() {
+        // Single provider + model
+        elSingleProvSelect.innerHTML = "";
+        elChairProvSelect.innerHTML = "";
+        for (var i = 0; i < PROVIDERS.length; i += 1) {
+          var p = PROVIDERS[i];
+          var opt1 = document.createElement("option");
+          opt1.value = p.id;
+          opt1.textContent = p.name;
+          elSingleProvSelect.appendChild(opt1);
+
+          var opt2 = document.createElement("option");
+          opt2.value = p.id;
+          opt2.textContent = p.name;
+          elChairProvSelect.appendChild(opt2);
+        }
+        elSingleProvSelect.value = state.singleProvider;
+        populateModelSelect(elSingleModelSelect, state.singleProvider, state.models[state.singleProvider]);
+
+        elChairProvSelect.value = state.chairmanProvider;
+        populateModelSelect(elChairModelSelect, state.chairmanProvider, state.chairmanModel);
+        elCouncilCritique.checked = Boolean(state.councilPeerCritique);
+
+        // Provider key cards
+        elProvidersContainer.innerHTML = "";
+        for (var j = 0; j < PROVIDERS.length; j += 1) {
+          (function (provider) {
+            var card = document.createElement("div");
+            card.className = "provider-card";
+
+            var head = document.createElement("div");
+            head.className = "provider-card-head";
+
+            var nameSpan = document.createElement("span");
+            nameSpan.textContent = provider.name;
+
+            var badge = document.createElement("span");
+            var hasKey = (state.keys[provider.id] || "").trim().length > 0;
+            badge.className = "badge" + (hasKey ? " ready" : "");
+            badge.textContent = hasKey ? "Key saved" : "No key";
+
+            head.appendChild(nameSpan);
+            head.appendChild(badge);
+            card.appendChild(head);
+
+            var keyRow = document.createElement("div");
+            keyRow.className = "input-row";
+
+            var keyInput = document.createElement("input");
+            keyInput.type = "password";
+            keyInput.className = "field-input";
+            keyInput.placeholder = provider.name + " API Key";
+            keyInput.autocomplete = "off";
+            keyInput.spellcheck = false;
+            keyInput.value = state.keys[provider.id] || "";
+
+            var toggleBtn = document.createElement("button");
+            toggleBtn.type = "button";
+            toggleBtn.className = "btn btn-sm";
+            toggleBtn.textContent = "Show";
+            toggleBtn.addEventListener("click", function () {
+              if (keyInput.type === "password") {
+                keyInput.type = "text";
+                toggleBtn.textContent = "Hide";
+              } else {
+                keyInput.type = "password";
+                toggleBtn.textContent = "Show";
+              }
+            });
+
+            keyInput.addEventListener("input", function () {
+              state.keys[provider.id] = keyInput.value;
+              var saved = keyInput.value.trim().length > 0;
+              badge.className = "badge" + (saved ? " ready" : "");
+              badge.textContent = saved ? "Key saved" : "No key";
+              saveState();
+              renderControls();
+            });
+
+            keyRow.appendChild(keyInput);
+            keyRow.appendChild(toggleBtn);
+            card.appendChild(keyRow);
+
+            var modelSelect = document.createElement("select");
+            modelSelect.className = "field-select";
+            populateModelSelect(modelSelect, provider.id, state.models[provider.id]);
+            modelSelect.addEventListener("change", function () {
+              state.models[provider.id] = modelSelect.value;
+              if (state.singleProvider === provider.id) {
+                elSingleModelSelect.value = modelSelect.value;
+              }
+              saveState();
+              renderControls();
+            });
+            card.appendChild(modelSelect);
+
+            elProvidersContainer.appendChild(card);
+          })(PROVIDERS[j]);
+        }
+
+        // Rules editor
+        elRulesModeSelect.innerHTML = "";
+        for (var k = 0; k < TASK_MODES.length; k += 1) {
+          var tm = TASK_MODES[k];
+          var optR = document.createElement("option");
+          optR.value = tm.id;
+          optR.textContent = tm.label;
+          elRulesModeSelect.appendChild(optR);
+        }
+        renderRuleEditor();
+
+        // Style profile
+        elStyleTextarea.value = state.styleProfile || "";
+      }
+
+      function renderRuleEditor() {
+        if (!getTaskMode(editingRuleMode)) {
+          editingRuleMode = state.taskMode;
+        }
+        elRulesModeSelect.value = editingRuleMode;
+        elRulesTextarea.value = state.systemRules[editingRuleMode] || "";
+      }
+
+      /* Modals & Drawers */
+      function openChatsModal() {
+        renderChatsModalList();
+        elChatsBackdrop.classList.add("open");
+      }
+
+      function closeChatsModal() {
+        elChatsBackdrop.classList.remove("open");
+      }
+
+      function openDrawer() {
+        editingRuleMode = state.taskMode;
+        renderDrawerSettings();
+        elDrawerBackdrop.classList.add("open");
+      }
+
+      function closeDrawer() {
+        elDrawerBackdrop.classList.remove("open");
+      }
+
+      /* Prompt Submission */
+      function handleSendPrompt() {
+        if (isBusy) {
+          return;
+        }
+        var text = elPromptInput.value.trim();
+        if (!text) {
+          return;
+        }
+
+        var chat = getActiveChat();
+        chat.messages.push({
+          role: "user",
+          content: text,
+          ts: Date.now()
+        });
+        if (!chat.title || chat.title === "New Chat") {
+          chat.title = text.length > 42 ? (text.slice(0, 42) + "\u2026") : text;
+        }
+        chat.updatedAt = Date.now();
+
+        state.promptCount += 1;
+        saveState();
+
+        elPromptInput.value = "";
+        autoSizeTextarea();
+        renderControls();
+        renderChatMessages();
+
+        // Add temporary thinking bubble
+        isBusy = true;
+        elBtnSend.disabled = true;
+        elBtnSend.innerHTML = "&hellip;";
+
+        var thinkingRow = document.createElement("div");
+        thinkingRow.className = "msg-row assistant";
+        thinkingRow.innerHTML =
+          "<div class=\"msg-meta\">" + (state.appMode === "council" ? "Council" : "LeoAI") + "</div>" +
+          "<div class=\"msg-bubble\">" + (state.appMode === "council" ? "Deliberating across providers&hellip;" : "Thinking&hellip;") + "</div>";
+        elChatMessages.appendChild(thinkingRow);
+        elChatMessages.scrollTop = elChatMessages.scrollHeight;
+
+        var runner = state.appMode === "council" ? runCouncilTurn(chat) : runSingleTurn(chat);
+
+        runner.then(function (result) {
+          chat.messages.push({
+            role: "assistant",
+            content: result.content,
+            meta: result.meta,
+            deliberation: result.deliberation || null,
+            ts: Date.now()
+          });
+          chat.updatedAt = Date.now();
+          saveState();
+          renderChatMessages();
+
+          if (state.promptCount > 0 && state.promptCount % 5 === 0) {
+            updateStyleProfile(false);
+          }
+        }).catch(function (err) {
+          var errMsg = (err && err.message) ? err.message : "Request failed.";
+          chat.messages.push({
+            role: "assistant",
+            content: "**Error:** " + errMsg,
+            meta: "System Notice",
+            ts: Date.now()
+          });
+          chat.updatedAt = Date.now();
+          saveState();
+          renderChatMessages();
+        }).finally(function () {
+          isBusy = false;
+          elBtnSend.disabled = false;
+          elBtnSend.innerHTML = "&uarr;";
+        });
+      }
+
+      function autoSizeTextarea() {
+        elPromptInput.style.height = "auto";
+        elPromptInput.style.height = Math.min(elPromptInput.scrollHeight, 160) + "px";
+      }
+
+      /* Event Binding */
+      function bindEvents() {
+        document.getElementById("btn-chats").addEventListener("click", openChatsModal);
+        document.getElementById("btn-close-chats").addEventListener("click", closeChatsModal);
+        elChatsBackdrop.addEventListener("click", function (e) {
+          if (e.target === elChatsBackdrop) {
+            closeChatsModal();
+          }
+        });
+
+        document.getElementById("btn-new-chat").addEventListener("click", function () {
+          var fresh = createChatObject();
+          state.chats.unshift(fresh);
+          state.activeChatId = fresh.id;
+          saveState();
+          renderChatMessages();
+          closeChatsModal();
+        });
+
+        document.getElementById("btn-rules").addEventListener("click", openDrawer);
+        document.getElementById("btn-close-drawer").addEventListener("click", closeDrawer);
+        elDrawerBackdrop.addEventListener("click", function (e) {
+          if (e.target === elDrawerBackdrop) {
+            closeDrawer();
+          }
+        });
+
+        elBtnModeSingle.addEventListener("click", function () {
+          state.appMode = "single";
+          saveState();
+          renderControls();
+        });
+
+        elBtnModeCouncil.addEventListener("click", function () {
+          state.appMode = "council";
+          saveState();
+          renderControls();
+        });
+
+        elChatForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          handleSendPrompt();
+        });
+
+        elPromptInput.addEventListener("input", autoSizeTextarea);
+        elPromptInput.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+            e.preventDefault();
+            handleSendPrompt();
+          }
+        });
+
+        elSingleProvSelect.addEventListener("change", function () {
+          state.singleProvider = elSingleProvSelect.value;
+          populateModelSelect(elSingleModelSelect, state.singleProvider, state.models[state.singleProvider]);
+          saveState();
+          renderControls();
+        });
+
+        elSingleModelSelect.addEventListener("change", function () {
+          state.models[state.singleProvider] = elSingleModelSelect.value;
+          saveState();
+          renderDrawerSettings();
+          renderControls();
+        });
+
+        elCouncilCritique.addEventListener("change", function () {
+          state.councilPeerCritique = elCouncilCritique.checked;
+          saveState();
+        });
+
+        elChairProvSelect.addEventListener("change", function () {
+          state.chairmanProvider = elChairProvSelect.value;
+          var prov = getProvider(state.chairmanProvider);
+          state.chairmanModel = state.models[prov.id] || prov.models[0];
+          populateModelSelect(elChairModelSelect, state.chairmanProvider, state.chairmanModel);
+          saveState();
+        });
+
+        elChairModelSelect.addEventListener("change", function () {
+          state.chairmanModel = elChairModelSelect.value;
+          saveState();
+        });
+
+        elRulesModeSelect.addEventListener("change", function () {
+          editingRuleMode = elRulesModeSelect.value;
+          renderRuleEditor();
+        });
+
+        elRulesTextarea.addEventListener("input", function () {
+          state.systemRules[editingRuleMode] = elRulesTextarea.value;
+          saveState();
+        });
+
+        document.getElementById("btn-reset-rule").addEventListener("click", function () {
+          var modeObj = getTaskMode(editingRuleMode);
+          if (modeObj) {
+            state.systemRules[editingRuleMode] = modeObj.defaultPrompt;
+            saveState();
+            renderRuleEditor();
+          }
+        });
+
+        elStyleTextarea.addEventListener("input", function () {
+          state.styleProfile = elStyleTextarea.value;
+          saveState();
+        });
+
+        document.getElementById("btn-update-style-now").addEventListener("click", function () {
+          updateStyleProfile(true);
+        });
+
+        document.getElementById("btn-clear-style").addEventListener("click", function () {
+          state.styleProfile = "";
+          elStyleTextarea.value = "";
+          saveState();
+        });
+
+        document.getElementById("btn-clear-all-data").addEventListener("click", function () {
+          if (window.confirm("Clear all saved API keys, chats, rules, and style profile from this browser?")) {
+            try {
+              localStorage.removeItem(STORAGE_KEY);
+            } catch (e) {
+              // ignore
+            }
+            state = buildDefaultState();
+            editingRuleMode = state.taskMode;
+            saveState();
+            renderControls();
+            renderChatMessages();
+            renderDrawerSettings();
+          }
+        });
+      }
+
+      function init() {
+        bindEvents();
+        renderControls();
+        renderChatMessages();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
 </body>
 </html>
