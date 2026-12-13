@@ -1,4 +1,4 @@
-@'
+﻿@'
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#EFE6D4">
-<title>LeoAI — Multi-Model Council</title>
+<title>LeoAI â€” Multi-Model Council</title>
 <style>
 :root {
   --paper: #EFE6D4;
@@ -285,8 +285,8 @@ textarea { min-height: 76px; resize: vertical; }
 <div id="chat"></div>
 
 <div class="input-bar">
-  <textarea id="prompt" rows="1" placeholder="Ask LeoAI…"></textarea>
-  <button id="send">↑</button>
+  <textarea id="prompt" rows="1" placeholder="Ask LeoAIâ€¦"></textarea>
+  <button id="send">â†‘</button>
 </div>
 
 <div id="drawer">
@@ -386,7 +386,7 @@ const MODES = {
 };
 
 const PROVIDER_MODELS = {
-  gemini: ['gemini-2.5-flash', 'gemini-2.5-pro'],
+  gemini: ['gemini-3.5-flash-lite', 'gemini-3-flash', 'gemini-3-pro'],
   grok: ['grok-4.1-fast', 'grok-4.5', 'grok-3-mini'],
   openrouter: ['openrouter/free', 'meta-llama/llama-3.2-3b-instruct:free', 'qwen/qwen-2.5-7b-instruct:free', 'google/gemma-2-9b-it:free'],
   groq: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'qwen/qwen3-32b', 'gemma2-9b-it'],
@@ -468,7 +468,7 @@ function updateBadges() {
     const hasKey = !!(localStorage.getItem(p + 'Key') || '').trim();
     const span = document.createElement('span');
     span.className = 'badge' + (hasKey ? ' ready' : '');
-    span.textContent = PROVIDER_LABELS[p] + (hasKey ? ' ✓' : ' (no key)');
+    span.textContent = PROVIDER_LABELS[p] + (hasKey ? ' âœ“' : ' (no key)');
     wrap.appendChild(span);
   });
 }
@@ -606,7 +606,7 @@ async function getWebLLMEngine(model, progressEl) {
   const webllm = await import('https://esm.run/@mlc-ai/web-llm');
   webllmEngine = await webllm.CreateMLCEngine(model, {
     initProgressCallback: p => {
-      if (progressEl) progressEl.textContent = 'Loading local model… ' + Math.round((p.progress || 0) * 100) + '%';
+      if (progressEl) progressEl.textContent = 'Loading local modelâ€¦ ' + Math.round((p.progress || 0) * 100) + '%';
     }
   });
   webllmModel = model;
@@ -650,7 +650,7 @@ async function runCouncil(userText, system, temp, statusEl) {
     throw new Error('Council Mode needs at least 2 cloud API keys saved in Rules & Key.');
   }
 
-  statusEl.textContent = 'Council Round 1: ' + activeProviders.map(p => PROVIDER_LABELS[p]).join(', ') + ' thinking…';
+  statusEl.textContent = 'Council Round 1: ' + activeProviders.map(p => PROVIDER_LABELS[p]).join(', ') + ' thinkingâ€¦';
   const round1Results = await Promise.allSettled(
     activeProviders.map(async p => ({
       provider: p,
@@ -669,14 +669,14 @@ async function runCouncil(userText, system, temp, statusEl) {
   }
 
   let deliberationLog = proposals.map(p => ({
-    label: p.label + ' — Initial Proposal',
+    label: p.label + ' â€” Initial Proposal',
     text: p.text
   }));
 
   let debateSummary = proposals.map(p => '[' + p.label + ' Proposal]:\n' + p.text).join('\n\n---\n\n');
 
   if (deepDebateEl.checked && proposals.length >= 2) {
-    statusEl.textContent = 'Council Round 2: Cross-examining proposals for errors…';
+    statusEl.textContent = 'Council Round 2: Cross-examining proposals for errorsâ€¦';
     const critiqueResults = await Promise.allSettled(
       proposals.map(async member => {
         const peerDrafts = proposals
@@ -690,7 +690,7 @@ async function runCouncil(userText, system, temp, statusEl) {
           }
         ];
         return {
-          label: member.label + ' — Peer Critique',
+          label: member.label + ' â€” Peer Critique',
           text: await dispatchProvider(member.provider, 'You are a critical technical reviewer. Be concise and objective.', critiquePrompt, 0.2)
         };
       })
@@ -704,7 +704,7 @@ async function runCouncil(userText, system, temp, statusEl) {
   }
 
   const chosenChair = activeProviders.includes(chairmanEl.value) ? chairmanEl.value : proposals[0].provider;
-  statusEl.textContent = 'Synthesizing final verdict via ' + PROVIDER_LABELS[chosenChair] + '…';
+  statusEl.textContent = 'Synthesizing final verdict via ' + PROVIDER_LABELS[chosenChair] + 'â€¦';
 
   const synthesisMessages = [
     {
@@ -755,7 +755,7 @@ async function send() {
   thinkingWrap.className = 'msg-wrap assistant';
   const thinking = document.createElement('div');
   thinking.className = 'msg assistant';
-  thinking.textContent = '…';
+  thinking.textContent = 'â€¦';
   thinkingWrap.appendChild(thinking);
   chatEl.appendChild(thinkingWrap);
   chatEl.scrollTop = chatEl.scrollHeight;
