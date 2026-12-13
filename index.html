@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#EFE6D4">
+<title>LeoAI — Multi-Model Council</title>
+<style>
+:root {
+  --paper: #EFE6D4;
+  --ink: #1C2430;
+  --copper: #8F4630;
+  --sage: #6E8B80;
+  --muted: #5E6758;
+  --card: #F7F3EA;
+  --border: #D4CBB8;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+header {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--card);
+  flex-shrink: 0;
+}
+header h1 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  flex: 1;
+  letter-spacing: -0.2px;
+}
+.engine-pill {
+  display: flex;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 2px;
+}
+.engine-pill button {
+  background: transparent;
+  border: none;
+  padding: 5px 11px;
+  border-radius: 16px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+.engine-pill button.active {
+  background: var(--copper);
+  color: #fff;
+}
+.icon-btn {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 10px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+#chat {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 16px 88px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.msg-wrap {
+  display: flex;
+  flex-direction: column;
+  max-width: 90%;
+}
+.msg-wrap.user { align-self: flex-end; }
+.msg-wrap.assistant { align-self: flex-start; }
+.msg-wrap.error { align-self: center; max-width: 95%; }
+
+.msg {
+  padding: 10px 14px;
+  border-radius: 14px;
+  line-height: 1.48;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 15.5px;
+}
+.msg.user {
+  background: var(--sage);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+.msg.assistant {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 4px;
+}
+.msg.error {
+  background: #f8e8e4;
+  color: var(--copper);
+  border: 1px solid var(--copper);
+  font-size: 13.5px;
+}
+details.deliberation {
+  margin-top: 6px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+details.deliberation summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--copper);
+  user-select: none;
+}
+.council-member {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+}
+.council-member strong {
+  display: block;
+  color: var(--sage);
+  margin-bottom: 4px;
+  font-size: 12.5px;
+  text-transform: uppercase;
+}
+.council-member pre {
+  margin: 0;
+  white-space: pre-wrap;
+  font-family: inherit;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.input-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 8px 12px 16px;
+  background: var(--paper);
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+#prompt {
+  flex: 1;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 10px 14px;
+  font-size: 16px;
+  background: var(--card);
+  color: var(--ink);
+  resize: none;
+  max-height: 120px;
+  outline: none;
+  font-family: inherit;
+}
+#send {
+  background: var(--copper);
+  color: #fff;
+  border: none;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  font-size: 20px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+#send:disabled { opacity: 0.5; cursor: not-allowed; }
+
+#drawer {
+  position: fixed;
+  inset: 0;
+  background: rgba(28,36,48,0.4);
+  display: none;
+  z-index: 10;
+}
+#drawer.open { display: block; }
+#drawer-panel {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--card);
+  border-radius: 16px 16px 0 0;
+  max-height: 88dvh;
+  overflow-y: auto;
+  padding: 16px;
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.12);
+}
+#drawer-panel h2 { margin: 0 0 8px; font-size: 16px; }
+label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  margin: 12px 0 4px;
+}
+input[type="text"], input[type="password"], select, textarea {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 14.5px;
+  font-family: inherit;
+}
+textarea { min-height: 76px; resize: vertical; }
+.row { display: flex; gap: 8px; align-items: center; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.chip {
+  padding: 6px 10px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  cursor: pointer;
+}
+.chip.active { background: var(--sage); color: #fff; border-color: var(--sage); }
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+.check-row input { width: auto; }
+.actions { display: flex; gap: 8px; margin-top: 16px; }
+.actions button {
+  flex: 1;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #fff;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+.actions button.primary { background: var(--copper); color: #fff; border-color: var(--copper); }
+#clear { color: var(--copper); }
+.note { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+.status-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.badge {
+  font-size: 11.5px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #e8e2d5;
+  color: var(--muted);
+}
+.badge.ready { background: #dce8e2; color: #1e4d3b; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>LeoAI</h1>
+  <div class="engine-pill" title="Switch between fast single model and multi-model Council">
+    <button id="btnSingle" class="active">Single</button>
+    <button id="btnCouncil">Council</button>
+  </div>
+  <button class="icon-btn" id="openDrawer">Rules & Key</button>
+</header>
+
+<div id="chat"></div>
+
+<div class="input-bar">
+  <textarea id="prompt" rows="1" placeholder="Ask LeoAI…"></textarea>
+  <button id="send">↑</button>
+</div>
+
+<div id="drawer">
+  <div id="drawer-panel">
+    <h2>LeoAI Configuration</h2>
+    <div class="status-badges" id="keyBadges"></div>
+
+    <label>Configure Provider Key & Default Model</label>
+    <select id="provider">
+      <option value="gemini">Gemini</option>
+      <option value="grok">xAI Grok</option>
+      <option value="openrouter">OpenRouter (Free / Multi-Model)</option>
+      <option value="groq">Groq (Fast Open Models)</option>
+      <option value="webllm">WebLLM (Offline In-Browser)</option>
+    </select>
+
+    <div id="keyRow">
+      <label id="keyLabel">API Key</label>
+      <div class="row">
+        <input type="password" id="apiKey" placeholder="Paste API key">
+        <button class="icon-btn" id="toggleKey">Show</button>
+      </div>
+    </div>
+    <div id="webllmNote" class="note" style="display:none;">Local open models via WebGPU. Cached in browser after first download. Excluded from cloud Council rounds.</div>
+
+    <label>Model for Selected Provider</label>
+    <select id="model"></select>
+
+    <label>Council Chairman (Synthesizes Final Verdict)</label>
+    <select id="chairman">
+      <option value="gemini">Gemini (Default)</option>
+      <option value="grok">xAI Grok</option>
+      <option value="openrouter">OpenRouter</option>
+      <option value="groq">Groq</option>
+    </select>
+    <div class="note">Council Mode queries every cloud provider with a saved key in parallel, then asks the Chairman to merge the best points.</div>
+
+    <label class="check-row">
+      <input type="checkbox" id="deepDebate">
+      <span>Enable Round 2 Peer Critique (models review each other before synthesis)</span>
+    </label>
+
+    <label>Task Mode</label>
+    <div class="chips" id="modeChips"></div>
+
+    <label>System Instruction (Saved per Mode)</label>
+    <textarea id="systemInstruction"></textarea>
+
+    <label>Auto-Learned Style Profile (Updates every 5 prompts)</label>
+    <textarea id="learnedProfile" placeholder="Learns your formatting and tone preferences automatically as you prompt..."></textarea>
+
+    <div class="actions">
+      <button id="saveSettings" class="primary">Save</button>
+      <button id="clear">Clear Chat</button>
+      <button id="closeDrawer">Close</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+const $ = id => document.getElementById(id);
+const chatEl = $('chat');
+const promptEl = $('prompt');
+const drawer = $('drawer');
+const providerEl = $('provider');
+const keyEl = $('apiKey');
+const modelEl = $('model');
+const chairmanEl = $('chairman');
+const deepDebateEl = $('deepDebate');
+const systemEl = $('systemInstruction');
+const learnedEl = $('learnedProfile');
+const modeChipsEl = $('modeChips');
+const keyRow = $('keyRow');
+const webllmNote = $('webllmNote');
+
+const MODES = {
+  brief: {
+    name: 'Direct & Brief',
+    temp: 0.3,
+    system: 'Answer directly and briefly. Zero greetings, filler, or closings. Lead with the answer in sentence one.'
+  },
+  civil: {
+    name: 'Civil Eng (BS 8110)',
+    temp: 0.2,
+    system: 'Act as a senior structural and civil engineer specializing in BS 8110. Provide precise step-by-step calculations, clause references, and SI units. Avoid excessive parentheticals.'
+  },
+  code: {
+    name: 'Code & MT5',
+    temp: 0.3,
+    system: 'Write clean, copy-paste-ready Python, HTML/JS, or MetaTrader 5 code. Prefer single-file practical solutions with concise technical notes only where critical.'
+  },
+  report: {
+    name: 'Report Format',
+    temp: 0.4,
+    system: 'Produce structured, publication-grade engineering and technical prose with clear headings, numbered sections, and clean tables. Avoid excessive parentheticals.'
+  }
+};
+
+const PROVIDER_MODELS = {
+  gemini: ['gemini-2.5-flash', 'gemini-2.5-pro'],
+  grok: ['grok-4.1-fast', 'grok-4.5', 'grok-3-mini'],
+  openrouter: ['openrouter/free', 'meta-llama/llama-3.2-3b-instruct:free', 'qwen/qwen-2.5-7b-instruct:free', 'google/gemma-2-9b-it:free'],
+  groq: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'qwen/qwen3-32b', 'gemma2-9b-it'],
+  webllm: [
+    'Llama-3.2-1B-Instruct-q4f16_1-MLC',
+    'Llama-3.2-3B-Instruct-q4f16_1-MLC',
+    'Phi-3.5-mini-instruct-q4f16_1-MLC',
+    'gemma-2-2b-it-q4f16_1-MLC'
+  ]
+};
+
+const PROVIDER_LABELS = {
+  gemini: 'Gemini',
+  grok: 'xAI Grok',
+  openrouter: 'OpenRouter',
+  groq: 'Groq',
+  webllm: 'WebLLM'
+};
+
+let currentMode = 'brief';
+let engineMode = 'single'; // 'single' | 'council'
+let history = [];
+let userPromptCount = 0;
+let webllmEngine = null;
+let webllmModel = null;
+
+function loadState() {
+  const saved = JSON.parse(localStorage.getItem('leoaiState') || '{}');
+  providerEl.value = saved.provider || 'gemini';
+  chairmanEl.value = saved.chairman || 'gemini';
+  deepDebateEl.checked = !!saved.deepDebate;
+  currentMode = saved.mode || 'brief';
+  engineMode = saved.engineMode || 'single';
+  history = saved.history || [];
+  userPromptCount = saved.userPromptCount || 0;
+  learnedEl.value = localStorage.getItem('leoaiLearnedProfile') || '';
+
+  updateEngineToggle();
+  updateKeyAndModels();
+  updateBadges();
+
+  const modePrompts = JSON.parse(localStorage.getItem('modePrompts') || '{}');
+  systemEl.value = modePrompts[currentMode] || MODES[currentMode].system;
+  renderModes();
+  renderHistory();
+}
+
+function saveState() {
+  localStorage.setItem('leoaiState', JSON.stringify({
+    provider: providerEl.value,
+    chairman: chairmanEl.value,
+    deepDebate: deepDebateEl.checked,
+    mode: currentMode,
+    engineMode,
+    history,
+    userPromptCount
+  }));
+  if (providerEl.value !== 'webllm') {
+    localStorage.setItem(providerEl.value + 'Key', keyEl.value.trim());
+  }
+  localStorage.setItem(providerEl.value + 'Model', modelEl.value);
+  localStorage.setItem('leoaiLearnedProfile', learnedEl.value.trim());
+
+  const modePrompts = JSON.parse(localStorage.getItem('modePrompts') || '{}');
+  modePrompts[currentMode] = systemEl.value;
+  localStorage.setItem('modePrompts', JSON.stringify(modePrompts));
+  updateBadges();
+}
+
+function updateEngineToggle() {
+  $('btnSingle').classList.toggle('active', engineMode === 'single');
+  $('btnCouncil').classList.toggle('active', engineMode === 'council');
+}
+
+function updateBadges() {
+  const wrap = $('keyBadges');
+  wrap.innerHTML = '';
+  ['gemini', 'grok', 'openrouter', 'groq'].forEach(p => {
+    const hasKey = !!(localStorage.getItem(p + 'Key') || '').trim();
+    const span = document.createElement('span');
+    span.className = 'badge' + (hasKey ? ' ready' : '');
+    span.textContent = PROVIDER_LABELS[p] + (hasKey ? ' ✓' : ' (no key)');
+    wrap.appendChild(span);
+  });
+}
+
+function updateKeyAndModels() {
+  const p = providerEl.value;
+  const isWebLLM = p === 'webllm';
+  keyRow.style.display = isWebLLM ? 'none' : 'block';
+  webllmNote.style.display = isWebLLM ? 'block' : 'none';
+  $('keyLabel').textContent = PROVIDER_LABELS[p] + ' API Key';
+  keyEl.value = isWebLLM ? '' : (localStorage.getItem(p + 'Key') || '');
+
+  modelEl.innerHTML = '';
+  const models = PROVIDER_MODELS[p] || [];
+  models.forEach(m => {
+    const o = document.createElement('option');
+    o.value = m;
+    o.textContent = m;
+    modelEl.appendChild(o);
+  });
+  const savedModel = localStorage.getItem(p + 'Model');
+  if (savedModel && models.includes(savedModel)) modelEl.value = savedModel;
+}
+
+function renderModes() {
+  modeChipsEl.innerHTML = '';
+  Object.entries(MODES).forEach(([id, m]) => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (id === currentMode ? ' active' : '');
+    b.textContent = m.name;
+    b.onclick = () => {
+      currentMode = id;
+      systemEl.value = JSON.parse(localStorage.getItem('modePrompts') || '{}')[id] || m.system;
+      renderModes();
+      saveState();
+    };
+    modeChipsEl.appendChild(b);
+  });
+}
+
+function buildEffectiveSystemPrompt() {
+  const base = systemEl.value.trim();
+  const learned = learnedEl.value.trim();
+  return learned ? `${base}
+
+User Style Preferences:
+${learned}` : base;
+}
+
+function renderHistory() {
+  chatEl.innerHTML = '';
+  history.forEach(m => addMsg(m.role, m.content, false, m.deliberation || null));
+  chatEl.scrollTop = chatEl.scrollHeight;
+}
+
+function addMsg(role, content, save = true, deliberation = null) {
+  const wrap = document.createElement('div');
+  wrap.className = 'msg-wrap ' + role;
+
+  const div = document.createElement('div');
+  div.className = 'msg ' + role;
+  div.textContent = content;
+  wrap.appendChild(div);
+
+  if (deliberation && deliberation.length > 0) {
+    const details = document.createElement('details');
+    details.className = 'deliberation';
+    const summary = document.createElement('summary');
+    summary.textContent = `View Council Deliberation (${deliberation.length} models)`;
+    details.appendChild(summary);
+
+    deliberation.forEach(item => {
+      const block = document.createElement('div');
+      block.className = 'council-member';
+      const title = document.createElement('strong');
+      title.textContent = item.label;
+      const body = document.createElement('pre');
+      body.textContent = item.text;
+      block.appendChild(title);
+      block.appendChild(body);
+      details.appendChild(block);
+    });
+    wrap.appendChild(details);
+  }
+
+  chatEl.appendChild(wrap);
+  chatEl.scrollTop = chatEl.scrollHeight;
+
+  if (save && role !== 'error') {
+    history.push({ role, content, deliberation });
+    saveState();
+  }
+}
+
+async function callGemini(key, model, system, messages, temp) {
+  const contents = messages.map(m => ({
+    role: m.role === 'assistant' ? 'model' : 'user',
+    parts: [{ text: m.content }]
+  }));
+  const body = {
+    contents,
+    generationConfig: { temperature: temp }
+  };
+  if (system) body.systemInstruction = { parts: [{ text: system }] };
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if (!res.ok) throw new Error(await res.text());
+  const data = await res.json();
+  return data.candidates?.[0]?.content?.parts?.[0]?.text || '(no response)';
+}
+
+async function callOpenAICompatible(url, key, model, system, messages, temp) {
+  const msgs = [];
+  if (system) msgs.push({ role: 'system', content: system });
+  msgs.push(...messages.map(m => ({ role: m.role, content: m.content })));
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + key
+    },
+    body: JSON.stringify({ model, messages: msgs, temperature: temp })
+  });
+  if (!res.ok) throw new Error(await res.text());
+  const data = await res.json();
+  return data.choices?.[0]?.message?.content || '(no response)';
+}
+
+async function getWebLLMEngine(model, progressEl) {
+  if (webllmEngine && webllmModel === model) return webllmEngine;
+  if (webllmEngine) {
+    try { await webllmEngine.unload(); } catch {}
+  }
+  const webllm = await import('https://esm.run/@mlc-ai/web-llm');
+  webllmEngine = await webllm.CreateMLCEngine(model, {
+    initProgressCallback: p => {
+      if (progressEl) progressEl.textContent = `Loading local model… ${Math.round((p.progress || 0) * 100)}%`;
+    }
+  });
+  webllmModel = model;
+  return webllmEngine;
+}
+
+async function callWebLLM(model, system, messages, temp, progressEl) {
+  const engine = await getWebLLMEngine(model, progressEl);
+  const msgs = [];
+  if (system) msgs.push({ role: 'system', content: system });
+  msgs.push(...messages.map(m => ({ role: m.role, content: m.content })));
+  const reply = await engine.chat.completions.create({ messages: msgs, temperature: temp });
+  return reply.choices?.[0]?.message?.content || '(no response)';
+}
+
+async function dispatchProvider(provider, system, messages, temp, thinkingEl = null) {
+  const key = (localStorage.getItem(provider + 'Key') || '').trim();
+  const savedModel = localStorage.getItem(provider + 'Model');
+  const model = (savedModel && PROVIDER_MODELS[provider].includes(savedModel))
+    ? savedModel
+    : PROVIDER_MODELS[provider][0];
+
+  if (provider === 'webllm') {
+    return await callWebLLM(model, system, messages, temp, thinkingEl);
+  }
+  if (!key) throw new Error(`Missing API key for ${PROVIDER_LABELS[provider]}`);
+
+  if (provider === 'gemini') return await callGemini(key, model, system, messages, temp);
+  if (provider === 'grok') return await callOpenAICompatible('https://api.x.ai/v1/chat/completions', key, model, system, messages, temp);
+  if (provider === 'openrouter') return await callOpenAICompatible('https://openrouter.ai/api/v1/chat/completions', key, model, system, messages, temp);
+  if (provider === 'groq') return await callOpenAICompatible('https://api.groq.com/openai/v1/chat/completions', key, model, system, messages, temp);
+  throw new Error('Unknown provider');
+}
+
+async function runCouncil(userText, system, temp, statusEl) {
+  const activeProviders = ['gemini', 'grok', 'openrouter', 'groq'].filter(
+    p => !!(localStorage.getItem(p + 'Key') || '').trim()
+  );
+
+  if (activeProviders.length < 2) {
+    throw new Error('Council Mode needs at least 2 cloud API keys saved in Rules & Key.');
+  }
+
+  // Round 1: Parallel Independent Proposals
+  statusEl.textContent = `Council Round 1: ${activeProviders.map(p => PROVIDER_LABELS[p]).join(', ')} thinking…`;
+  const round1Results = await Promise.allSettled(
+    activeProviders.map(async p => ({
+      provider: p,
+      label: PROVIDER_LABELS[p],
+      text: await dispatchProvider(p, system, history, temp)
+    }))
+  );
+
+  const proposals = round1Results
+    .filter(r => r.status === 'fulfilled')
+    .map(r => r.value);
+
+  if (proposals.length === 0) {
+    const firstErr = round1Results[0]?.reason?.message || 'All Council models failed.';
+    throw new Error(firstErr);
+  }
+
+  let deliberationLog = proposals.map(p => ({
+    label: `${p.label} — Initial Proposal`,
+    text: p.text
+  }));
+
+  let debateSummary = proposals.map(p => `[${p.label} Proposal]:
+${p.text}`).join('
+
+---
+
+');
+
+  // Optional Round 2: Cross-Examination
+  if (deepDebateEl.checked && proposals.length >= 2) {
+    statusEl.textContent = 'Council Round 2: Cross-examining proposals for errors…';
+    const critiqueResults = await Promise.allSettled(
+      proposals.map(async member => {
+        const peerDrafts = proposals
+          .filter(other => other.provider !== member.provider)
+          .map(other => `[${other.label}]: ${other.text}`)
+          .join('
+
+');
+        const critiquePrompt = [
+          {
+            role: 'user',
+            content: `User Question:
+${userText}
+
+Other AI Proposals:
+${peerDrafts}
+
+Briefly list any factual errors, flawed logic, missing edge cases, or superior points in the proposals above.`
+          }
+        ];
+        return {
+          label: `${member.label} — Peer Critique`,
+          text: await dispatchProvider(member.provider, 'You are a critical technical reviewer. Be concise and objective.', critiquePrompt, 0.2)
+        };
+      })
+    );
+
+    const critiques = critiqueResults.filter(r => r.status === 'fulfilled').map(r => r.value);
+    if (critiques.length > 0) {
+      deliberationLog = [...deliberationLog, ...critiques];
+      debateSummary += '
+
+=== PEER CRITIQUES ===
+
+' + critiques.map(c => `[${c.label}]:
+${c.text}`).join('
+
+');
+    }
+  }
+
+  // Round 3: Chairman Synthesis
+  const chosenChair = activeProviders.includes(chairmanEl.value) ? chairmanEl.value : proposals[0].provider;
+  statusEl.textContent = `Synthesizing final verdict via ${PROVIDER_LABELS[chosenChair]}…`;
+
+  const synthesisMessages = [
+    {
+      role: 'user',
+      content: `Original User Request:
+${userText}
+
+Council Deliberation:
+${debateSummary}
+
+Synthesize the single best, accurate, and unified response for the user. Resolve any disagreements, discard weak or flawed points, and follow all system formatting instructions strictly without mentioning the council process.`
+    }
+  ];
+
+  const finalVerdict = await dispatchProvider(chosenChair, system, synthesisMessages, temp);
+  return { finalVerdict, deliberationLog };
+}
+
+async function updateLearnedPreferences() {
+  const userMsgs = history.filter(m => m.role === 'user').slice(-8).map(m => m.content);
+  if (userMsgs.length < 3) return;
+
+  const helperProvider = ['gemini', 'groq', 'openrouter', 'grok'].find(
+    p => !!(localStorage.getItem(p + 'Key') || '').trim()
+  );
+  if (!helperProvider) return;
+
+  try {
+    const analysisPrompt = [
+      {
+        role: 'user',
+        content: `Analyze these recent prompts from the user and extract up to 5 concise bullet points describing their recurring communication preferences, technical domain, and formatting habits. Output ONLY the bullet points:
+
+${userMsgs.join('
+---
+')}`
+      }
+    ];
+    const summary = await dispatchProvider(helperProvider, 'Extract concise user style preferences.', analysisPrompt, 0.2);
+    if (summary && !summary.startsWith('(no response)')) {
+      learnedEl.value = summary.trim();
+      localStorage.setItem('leoaiLearnedProfile', learnedEl.value);
+    }
+  } catch {
+    // Silent background update failure
+  }
+}
+
+async function send() {
+  const text = promptEl.value.trim();
+  if (!text) return;
+
+  promptEl.value = '';
+  promptEl.style.height = 'auto';
+  $('send').disabled = true;
+
+  addMsg('user', text, true);
+
+  const thinkingWrap = document.createElement('div');
+  thinkingWrap.className = 'msg-wrap assistant';
+  const thinking = document.createElement('div');
+  thinking.className = 'msg assistant';
+  thinking.textContent = '…';
+  thinkingWrap.appendChild(thinking);
+  chatEl.appendChild(thinkingWrap);
+  chatEl.scrollTop = chatEl.scrollHeight;
+
+  const system = buildEffectiveSystemPrompt();
+  const temp = MODES[currentMode].temp;
+
+  try {
+    if (engineMode === 'council') {
+      const { finalVerdict, deliberationLog } = await runCouncil(text, system, temp, thinking);
+      thinkingWrap.remove();
+      addMsg('assistant', finalVerdict, true, deliberationLog);
+    } else {
+      const reply = await dispatchProvider(providerEl.value, system, history, temp, thinking);
+      thinkingWrap.remove();
+      addMsg('assistant', reply, true);
+    }
+
+    userPromptCount++;
+    saveState();
+    if (userPromptCount % 5 === 0) {
+      updateLearnedPreferences();
+    }
+  } catch (e) {
+    thinkingWrap.remove();
+    // Roll back failed user message so conversation history stays valid
+    history.pop();
+    saveState();
+    addMsg('error', 'Error: ' + (e.message || e), false);
+  } finally {
+    $('send').disabled = false;
+  }
+}
+
+$('btnSingle').onclick = () => {
+  engineMode = 'single';
+  updateEngineToggle();
+  saveState();
+};
+$('btnCouncil').onclick = () => {
+  engineMode = 'council';
+  updateEngineToggle();
+  saveState();
+};
+
+$('send').onclick = send;
+promptEl.addEventListener('input', () => {
+  promptEl.style.height = 'auto';
+  promptEl.style.height = Math.min(promptEl.scrollHeight, 120) + 'px';
+});
+promptEl.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    send();
+  }
+});
+
+$('openDrawer').onclick = () => drawer.classList.add('open');
+$('closeDrawer').onclick = () => drawer.classList.remove('open');
+drawer.onclick = e => { if (e.target === drawer) drawer.classList.remove('open'); };
+$('saveSettings').onclick = () => {
+  saveState();
+  drawer.classList.remove('open');
+};
+$('clear').onclick = () => {
+  history = [];
+  saveState();
+  renderHistory();
+};
+$('toggleKey').onclick = () => {
+  keyEl.type = keyEl.type === 'password' ? 'text' : 'password';
+  $('toggleKey').textContent = keyEl.type === 'password' ? 'Show' : 'Hide';
+};
+providerEl.onchange = updateKeyAndModels;
+
+loadState();
+</script>
+</body>
+</html>
