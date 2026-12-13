@@ -1,153 +1,2789 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#EFE6D4">
-<title>LeoAI &mdash; Multi-Model Council</title>
+<title>LeoAI</title>
+
 <style>
-:root { --paper:#EFE6D4; --ink:#1C2430; --copper:#8F4630; --sage:#6E8B80; --muted:#5E6758; --card:#F7F3EA; --border:#D4CBB8; }
-* { box-sizing: border-box; }
-body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif; background:var(--paper); color:var(--ink); height:100dvh; display:flex; flex-direction:column; }
-header { padding:10px 12px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:6px; background:var(--card); flex-shrink:0; }
-header h1 { margin:0; font-size:16px; font-weight:700; flex:1; }
-.engine-pill { display:flex; background:var(--paper); border:1px solid var(--border); border-radius:20px; padding:2px; }
-.engine-pill button { background:transparent; border:none; padding:4px 10px; border-radius:16px; font-size:12px; font-weight:600; color:var(--muted); cursor:pointer; }
-.engine-pill button.active { background:var(--copper); color:#fff; }
-.icon-btn { background:none; border:1px solid var(--border); border-radius:8px; padding:5px 9px; color:var(--ink); font-size:12.5px; font-weight:500; cursor:pointer; }
-#chat { flex:1; overflow-y:auto; padding:14px 16px 88px; display:flex; flex-direction:column; gap:12px; }
-.msg-wrap { display:flex; flex-direction:column; max-width:90%; }
-.msg-wrap.user { align-self:flex-end; }
-.msg-wrap.assistant { align-self:flex-start; }
-.msg-wrap.error { align-self:center; max-width:95%; }
-.msg { padding:10px 14px; border-radius:14px; line-height:1.48; white-space:pre-wrap; word-break:break-word; font-size:15.5px; }
-.msg.user { background:var(--sage); color:#fff; border-bottom-right-radius:4px; }
-.msg.assistant { background:var(--card); border:1px solid var(--border); border-bottom-left-radius:4px; }
-.msg.error { background:#f8e8e4; color:var(--copper); border:1px solid var(--copper); font-size:13.5px; }
-details.deliberation { margin-top:6px; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:8px 12px; font-size:13px; }
-details.deliberation summary { cursor:pointer; font-weight:600; color:var(--copper); }
-.council-member { margin-top:10px; padding-top:8px; border-top:1px dashed var(--border); }
-.council-member strong { display:block; color:var(--sage); margin-bottom:4px; font-size:12.5px; text-transform:uppercase; }
-.council-member pre { margin:0; white-space:pre-wrap; font-family:inherit; color:var(--ink); font-size:13px; }
-.input-bar { position:fixed; bottom:0; left:0; right:0; padding:8px 12px 16px; background:var(--paper); border-top:1px solid var(--border); display:flex; gap:8px; align-items:flex-end; }
-#prompt { flex:1; border:1px solid var(--border); border-radius:20px; padding:10px 14px; font-size:16px; background:var(--card); color:var(--ink); resize:none; max-height:120px; outline:none; font-family:inherit; }
-#send { background:var(--copper); color:#fff; border:none; border-radius:50%; width:44px; height:44px; font-size:20px; cursor:pointer; flex-shrink:0; }
-#send:disabled { opacity:0.5; cursor:not-allowed; }
-.modal-bg { position:fixed; inset:0; background:rgba(28,36,48,0.4); display:none; z-index:10; }
-.modal-bg.open { display:block; }
-.drawer-panel { position:absolute; bottom:0; left:0; right:0; background:var(--card); border-radius:16px 16px 0 0; max-height:88dvh; overflow-y:auto; padding:16px; box-shadow:0 -4px 20px rgba(0,0,0,0.12); }
-.drawer-panel h2 { margin:0 0 8px; font-size:16px; }
-label { display:block; font-size:12.5px; font-weight:600; color:var(--muted); margin:12px 0 4px; }
-input[type="text"], input[type="password"], select, textarea { width:100%; padding:9px 11px; border:1px solid var(--border); border-radius:8px; background:#fff; color:var(--ink); font-size:14.5px; font-family:inherit; }
-textarea { min-height:76px; resize:vertical; }
-.row { display:flex; gap:8px; align-items:center; }
-.chips { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; }
-.chip { padding:6px 10px; border-radius:16px; border:1px solid var(--border); background:transparent; color:var(--ink); font-size:13px; cursor:pointer; }
-.chip.active { background:var(--sage); color:#fff; border-color:var(--sage); }
-.check-row { display:flex; align-items:center; gap:8px; margin-top:10px; font-size:13.5px; }
-.check-row input { width:auto; }
-.actions { display:flex; gap:8px; margin-top:16px; }
-.actions button { flex:1; padding:10px; border-radius:8px; border:1px solid var(--border); background:#fff; cursor:pointer; font-size:14px; font-weight:600; }
-.actions button.primary { background:var(--copper); color:#fff; border-color:var(--copper); }
-.note { font-size:12px; color:var(--muted); margin-top:4px; }
-.status-badges { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
-.badge { font-size:11.5px; padding:3px 8px; border-radius:6px; background:#e8e2d5; color:var(--muted); }
-.badge.ready { background:#dce8e2; color:#1e4d3b; font-weight:600; }
-.chat-list { display:flex; flex-direction:column; gap:8px; margin-top:10px; }
-.chat-item { display:flex; align-items:center; justify-content:space-between; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:#fff; cursor:pointer; }
-.chat-item.active { border-color:var(--copper); background:#f9efe9; }
-.chat-title { font-size:14px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:75%; }
-.del-chat { background:none; border:none; color:var(--copper); font-weight:700; cursor:pointer; font-size:14px; }
+:root{
+  --paper:#EFE6D4;
+  --copper:#8F4630;
+  --sage:#6E8B80;
+  --ink:#2f2924;
+  --muted:#766d63;
+  --line:#cdbda8;
+  --white:#fffaf1;
+  --danger:#9b3328;
+  --shadow:0 10px 30px rgba(65,43,29,.12);
+}
+
+*{box-sizing:border-box}
+
+html,body{
+  margin:0;
+  min-height:100%;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif
+}
+
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+
+.app{
+  min-height:100vh;
+  display:flex;
+  flex-direction:column
+}
+
+.topbar{
+  height:62px;
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:center;
+  padding:0 14px;
+  border-bottom:1px solid var(--line);
+  background:rgba(239,230,212,.96);
+  position:sticky;
+  top:0;
+  z-index:20
+}
+
+.brand{
+  font-family:Georgia,serif;
+  font-size:23px;
+  font-weight:700;
+  text-align:center
+}
+
+.left,.right{
+  display:flex;
+  align-items:center;
+  gap:8px
+}
+
+.right{justify-content:flex-end}
+
+.btn{
+  border:1px solid var(--line);
+  background:transparent;
+  color:var(--ink);
+  border-radius:9px;
+  padding:8px 11px;
+  transition:.15s
+}
+
+.btn:hover{
+  background:rgba(255,250,241,.65)
+}
+
+.btn.primary{
+  background:var(--copper);
+  color:#fff;
+  border-color:var(--copper)
+}
+
+.btn.sage{
+  background:var(--sage);
+  color:#fff;
+  border-color:var(--sage)
+}
+
+.btn.danger{
+  color:var(--danger)
+}
+
+.mode{
+  display:flex;
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:3px;
+  background:#e5d9c6
+}
+
+.mode button{
+  border:0;
+  background:transparent;
+  padding:6px 10px;
+  border-radius:999px;
+  color:var(--muted)
+}
+
+.mode button.active{
+  background:var(--white);
+  color:var(--copper);
+  box-shadow:0 1px 4px rgba(0,0,0,.08);
+  font-weight:700
+}
+
+.main{
+  width:min(980px,100%);
+  margin:0 auto;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  padding:18px 14px 92px
+}
+
+.status{
+  font-size:12px;
+  color:var(--muted);
+  margin:0 0 10px
+}
+
+.messages{
+  display:flex;
+  flex-direction:column;
+  gap:12px
+}
+
+.msg{
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:13px 14px;
+  background:rgba(255,250,241,.55);
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  line-height:1.55
+}
+
+.msg.user{
+  background:#e2d5c2;
+  border-color:#c5b299
+}
+
+.msg.assistant{
+  background:rgba(255,250,241,.82)
+}
+
+.msg.error{
+  border-color:#d6a49c;
+  background:#f4dfda
+}
+
+.meta{
+  font-size:11px;
+  color:var(--muted);
+  margin-bottom:5px;
+  font-weight:700
+}
+
+.composer-wrap{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  padding:10px max(14px,calc((100vw - 980px)/2 + 14px));
+  padding-bottom:max(10px,env(safe-area-inset-bottom));
+  background:linear-gradient(transparent,var(--paper) 24%);
+  z-index:15
+}
+
+.composer{
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:8px;
+  border:1px solid var(--line);
+  background:var(--white);
+  border-radius:14px;
+  padding:8px;
+  box-shadow:var(--shadow)
+}
+
+textarea{
+  width:100%;
+  border:0;
+  outline:0;
+  background:transparent;
+  color:var(--ink);
+  resize:none;
+  min-height:42px;
+  max-height:160px;
+  padding:8px;
+  line-height:1.4
+}
+
+.send{
+  align-self:end
+}
+
+.empty{
+  text-align:center;
+  color:var(--muted);
+  padding:18vh 20px
+}
+
+.panel,.modal-backdrop{
+  position:fixed;
+  inset:0;
+  z-index:40;
+  background:rgba(47,41,36,.35);
+  display:none
+}
+
+.panel.open,.modal-backdrop.open{
+  display:block
+}
+
+.drawer{
+  position:absolute;
+  top:0;
+  right:0;
+  height:100%;
+  width:min(520px,100%);
+  background:var(--paper);
+  overflow:auto;
+  padding:20px 16px 30px;
+  box-shadow:-15px 0 35px rgba(0,0,0,.16)
+}
+
+.drawer-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:15px
+}
+
+.drawer h2,.modal h2{
+  font-family:Georgia,serif;
+  margin:0;
+  color:var(--copper)
+}
+
+.section{
+  border-top:1px solid var(--line);
+  padding:16px 0
+}
+
+.section:first-of-type{
+  border-top:0
+}
+
+.field{
+  display:grid;
+  gap:6px;
+  margin:10px 0
+}
+
+.field label{
+  font-size:12px;
+  font-weight:700;
+  color:var(--muted)
+}
+
+input,select{
+  width:100%;
+  padding:10px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:var(--white);
+  color:var(--ink);
+  outline:none
+}
+
+textarea.instruction{
+  min-height:110px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:var(--white);
+  margin-top:5px
+}
+
+.row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px
+}
+
+.actions{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap
+}
+
+.provider{
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:12px;
+  margin:10px 0;
+  background:rgba(255,250,241,.45)
+}
+
+.provider-title{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-weight:800
+}
+
+.provider small{
+  color:var(--muted)
+}
+
+.modal{
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  width:min(620px,calc(100% - 24px));
+  max-height:min(85vh,760px);
+  overflow:auto;
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:18px;
+  box-shadow:var(--shadow)
+}
+
+.chat-list{
+  display:grid;
+  gap:8px;
+  margin:12px 0
+}
+
+.chat-item{
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:8px;
+  align-items:center;
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:10px;
+  background:var(--white)
+}
+
+.chat-open{
+  border:0;
+  background:transparent;
+  text-align:left;
+  padding:0;
+  color:var(--ink);
+  min-width:0
+}
+
+.chat-open strong{
+  display:block;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis
+}
+
+.chat-open small{
+  color:var(--muted)
+}
+
+.log{
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:rgba(255,250,241,.55);
+  padding:10px 12px
+}
+
+.log summary{
+  cursor:pointer;
+  font-weight:700;
+  color:var(--copper)
+}
+
+.log pre{
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  background:#e5d9c6;
+  padding:10px;
+  border-radius:9px;
+  font-size:12px
+}
+
+.pill{
+  font-size:11px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:3px 7px;
+  color:var(--muted)
+}
+
+@media(max-width:700px){
+  .topbar{
+    grid-template-columns:auto 1fr auto
+  }
+
+  .brand{
+    font-size:20px
+  }
+
+  .mode button{
+    padding:6px 7px
+  }
+
+  .left .btn span,
+  .right .btn span{
+    display:none
+  }
+
+  .main{
+    padding-left:10px;
+    padding-right:10px
+  }
+
+  .row{
+    grid-template-columns:1fr
+  }
+
+  .drawer{
+    padding-top:max(20px,env(safe-area-inset-top))
+  }
+}
 </style>
 </head>
+
 <body>
 
-<header>
-  <button type="button" class="icon-btn" onclick="openChatsModal()">Chats</button>
-  <h1>LeoAI</h1>
-  <div class="engine-pill">
-    <button type="button" id="btnSingle" class="active" onclick="setEngine('single')">Single</button>
-    <button type="button" id="btnCouncil" onclick="setEngine('council')">Council</button>
+<div class="app">
+
+<header class="topbar">
+
+  <div class="left">
+    <button class="btn" id="chatsBtn" type="button">
+      <span>Chats</span>
+      <b>&#9776;</b>
+    </button>
   </div>
-  <button type="button" class="icon-btn" onclick="openSettingsDrawer()">Rules &amp; Key</button>
+
+  <div class="brand">LeoAI</div>
+
+  <div class="right">
+
+    <div class="mode" role="group" aria-label="Mode">
+      <button id="singleBtn" class="active" type="button">Single</button>
+      <button id="councilBtn" type="button">Council</button>
+    </div>
+
+    <button class="btn" id="rulesBtn" type="button">
+      <span>Rules &amp; Key</span>
+      <b>&#9881;</b>
+    </button>
+
+  </div>
+
 </header>
 
-<div id="chat"></div>
+<main class="main">
 
-<div class="input-bar">
-  <textarea id="prompt" rows="1" placeholder="Ask LeoAI&hellip;" oninput="autoResize()" onkeydown="handleKey(event)"></textarea>
-  <button type="button" id="send" onclick="send()">&uarr;</button>
-</div>
+  <div class="status" id="status">Ready</div>
 
-<div id="chatsModal" class="modal-bg" onclick="if(event.target===this)closeChatsModal()">
-  <div class="drawer-panel">
-    <div class="row" style="justify-content:space-between;">
-      <h2 style="margin:0;">Saved Chats</h2>
-      <button type="button" class="icon-btn" style="background:var(--copper);color:#fff;border:none;" onclick="createNewChat()">+ New Chat</button>
-    </div>
-    <div class="note">Stored locally in your browser on this device.</div>
-    <div id="chatList" class="chat-list"></div>
-    <div class="actions"><button type="button" onclick="closeChatsModal()">Close</button></div>
+  <div id="messages" class="messages"></div>
+
+</main>
+
+<div class="composer-wrap">
+
+  <div class="composer">
+
+    <textarea
+      id="prompt"
+      rows="1"
+      placeholder="Ask LeoAI anything..."
+    ></textarea>
+
+    <button
+      class="btn primary send"
+      id="sendBtn"
+      type="button"
+    >Send</button>
+
   </div>
+
 </div>
 
-<div id="drawer" class="modal-bg" onclick="if(event.target===this)closeSettingsDrawer()">
-  <div class="drawer-panel">
-    <h2>LeoAI Configuration</h2>
-    <div class="status-badges" id="keyBadges"></div>
+</div>
 
-    <label>Configure Provider Key &amp; Default Model</label>
-    <select id="provider" onchange="updateKeyAndModels()">
-      <option value="gemini">Gemini</option>
-      <option value="grok">xAI Grok</option>
-      <option value="openrouter">OpenRouter (Free / Multi-Model)</option>
-      <option value="groq">Groq (Fast Open Models)</option>
-      <option value="webllm">WebLLM (Offline In-Browser)</option>
-    </select>
 
-    <div id="keyRow">
-      <label id="keyLabel">API Key</label>
-      <div class="row">
-        <input type="password" id="apiKey" placeholder="Paste API key">
-        <button type="button" class="icon-btn" id="toggleKey" onclick="toggleKeyVis()">Show</button>
-      </div>
+<!-- CHATS MODAL -->
+
+<div class="modal-backdrop" id="chatsModal">
+
+  <div
+    class="modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="chatsTitle"
+  >
+
+    <div class="drawer-head">
+
+      <h2 id="chatsTitle">Chats</h2>
+
+      <button
+        class="btn"
+        id="closeChats"
+        type="button"
+      >Close</button>
+
     </div>
-    <div id="webllmNote" class="note" style="display:none;">Local open models via WebGPU.</div>
-
-    <label>Model for Selected Provider</label>
-    <select id="model"></select>
-
-    <label>Council Chairman (Synthesizes Final Verdict)</label>
-    <select id="chairman">
-      <option value="gemini">Gemini (Default)</option>
-      <option value="grok">xAI Grok</option>
-      <option value="openrouter">OpenRouter</option>
-      <option value="groq">Groq</option>
-    </select>
-
-    <label class="check-row">
-      <input type="checkbox" id="deepDebate">
-      <span>Enable Round 2 Peer Critique</span>
-    </label>
-
-    <label>Task Mode</label>
-    <div class="chips" id="modeChips"></div>
-
-    <label>System Instruction (Saved per Mode)</label>
-    <textarea id="systemInstruction"></textarea>
-
-    <label>Auto-Learned Style Profile</label>
-    <textarea id="learnedProfile" placeholder="Learns your preferences automatically..."></textarea>
 
     <div class="actions">
-      <button type="button" class="primary" onclick="saveAndClose()">Save</button>
-      <button type="button" style="color:var(--copper);" onclick="clearCurrentChat()">Clear Chat</button>
-      <button type="button" onclick="closeSettingsDrawer()">Close</button>
+
+      <button
+        class="btn primary"
+        id="newChatBtn"
+        type="button"
+      >+ New Chat</button>
+
     </div>
+
+    <div id="chatList" class="chat-list"></div>
+
   </div>
+
 </div>
 
-<script src="app.js"></script>
+
+<!-- SETTINGS DRAWER -->
+
+<div class="panel" id="settingsPanel">
+
+  <div
+    class="drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="settingsTitle"
+  >
+
+    <div class="drawer-head">
+
+      <h2 id="settingsTitle">Rules &amp; Key</h2>
+
+      <button
+        class="btn"
+        id="closeSettings"
+        type="button"
+      >Close</button>
+
+    </div>
+
+
+    <div class="section">
+
+      <div class="field">
+
+        <label for="taskMode">Task Mode</label>
+
+        <select id="taskMode"></select>
+
+      </div>
+
+
+      <div class="field">
+
+        <label for="systemInstruction">
+          System Instructions
+        </label>
+
+        <textarea
+          class="instruction"
+          id="systemInstruction"
+        ></textarea>
+
+      </div>
+
+
+      <div class="actions">
+
+        <button
+          class="btn sage"
+          id="saveInstruction"
+          type="button"
+        >Save Instructions</button>
+
+        <button
+          class="btn"
+          id="resetInstruction"
+          type="button"
+        >Reset Mode</button>
+
+      </div>
+
+    </div>
+
+
+    <div class="section">
+
+      <h3>Providers &amp; API Keys</h3>
+
+      <div id="providers"></div>
+
+    </div>
+
+
+    <div class="section">
+
+      <div class="field">
+
+        <label for="chairman">
+          Council Chairman
+        </label>
+
+        <select id="chairman"></select>
+
+      </div>
+
+
+      <label>
+
+        <input
+          id="round2"
+          type="checkbox"
+          style="width:auto"
+        >
+
+        Run Round 2 peer critique
+
+      </label>
+
+    </div>
+
+
+    <div class="section">
+
+      <h3>Auto-Learned Style Profile</h3>
+
+      <div
+        id="styleProfile"
+        class="msg"
+      >
+        No learned style yet.
+        It updates after every 5 prompts.
+      </div>
+
+      <div
+        class="actions"
+        style="margin-top:8px"
+      >
+
+        <button
+          class="btn"
+          id="resetStyle"
+          type="button"
+        >Reset Style Profile</button>
+
+      </div>
+
+    </div>
+
+
+    <div class="section">
+
+      <div class="actions">
+
+        <button
+          class="btn danger"
+          id="clearState"
+          type="button"
+        >Clear All Local Data</button>
+
+      </div>
+
+      <small>
+        Keys, chats, instructions, style profile and preferences
+        are stored only in this browser's localStorage.
+      </small>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<script>
+'use strict';
+
+(function(){
+
+const STORAGE_KEY = 'leoai_state_v1';
+
+
+const PROVIDERS = {
+
+  Gemini: {
+    kind: 'gemini',
+    endpoint:
+      'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}',
+    models: [
+      'gemini-3.5-flash-lite',
+      'gemini-3-flash',
+      'gemini-3-pro'
+    ]
+  },
+
+  'xAI Grok': {
+    kind: 'openai',
+    endpoint:
+      'https://api.x.ai/v1/chat/completions',
+    models: [
+      'grok-4.1-fast',
+      'grok-4.5',
+      'grok-3-mini'
+    ]
+  },
+
+  OpenRouter: {
+    kind: 'openai',
+    endpoint:
+      'https://openrouter.ai/api/v1/chat/completions',
+    models: [
+      'openrouter/free',
+      'meta-llama/llama-3.2-3b-instruct:free',
+      'qwen/qwen-2.5-7b-instruct:free',
+      'google/gemma-2-9b-it:free'
+    ]
+  },
+
+  Groq: {
+    kind: 'openai',
+    endpoint:
+      'https://api.groq.com/openai/v1/chat/completions',
+    models: [
+      'llama-3.3-70b-versatile',
+      'llama-3.1-8b-instant',
+      'qwen/qwen3-32b',
+      'gemma2-9b-it'
+    ]
+  }
+
+};
+
+
+const MODES = {
+
+  'Direct & Brief':
+    'Answer directly and clearly. Be concise unless more detail is necessary. Do not invent facts. Ask for clarification only when genuinely required.',
+
+  'Civil Eng BS 8110':
+    'Act as a careful civil engineering study assistant. For calculations, show givens, formulas, substitutions, units, assumptions and the final answer. Prefer BS 8110 terminology when relevant and clearly state when a rule is an engineering convention rather than a quoted clause.',
+
+  'Code & MT5':
+    'Act as a careful software and MetaTrader 5 engineering assistant. Preserve existing architecture unless a change is needed. Explain bugs precisely, avoid invented APIs, and provide complete tested code when code is requested.',
+
+  'Report Format':
+    'Write clean, natural academic/report prose. Use clear headings, logical flow and professional wording. Do not invent measurements, references or results. Keep formatting simple and submission-ready.'
+
+};
+
+
+function safeParse(raw, fallback){
+
+  try{
+
+    return raw ? JSON.parse(raw) : fallback;
+
+  }catch(error){
+
+    return fallback;
+
+  }
+
+}
+
+
+function defaults(){
+
+  const providers = {};
+
+  Object.keys(PROVIDERS).forEach(function(name){
+
+    providers[name] = {
+      key:'',
+      model:PROVIDERS[name].models[0]
+    };
+
+  });
+
+  return {
+
+    version:1,
+
+    mode:'Direct & Brief',
+
+    instructions:Object.assign({}, MODES),
+
+    providers:providers,
+
+    chatId:null,
+
+    chats:[],
+
+    council:{
+      chairman:'',
+      round2:false
+    },
+
+    styleProfile:'',
+
+    promptCount:0
+
+  };
+
+}
+
+
+let state = loadState();
+
+
+function loadState(){
+
+  const defaultsState = defaults();
+
+  const parsed = safeParse(
+    localStorage.getItem(STORAGE_KEY),
+    null
+  );
+
+  if(
+    !parsed ||
+    typeof parsed !== 'object'
+  ){
+
+    return defaultsState;
+
+  }
+
+
+  const result = Object.assign(
+    defaultsState,
+    parsed
+  );
+
+
+  result.instructions = Object.assign(
+    {},
+    defaultsState.instructions,
+    parsed.instructions || {}
+  );
+
+
+  result.providers = Object.assign(
+    {},
+    defaultsState.providers,
+    parsed.providers || {}
+  );
+
+
+  Object.keys(PROVIDERS).forEach(function(name){
+
+    result.providers[name] = Object.assign(
+      {},
+      defaultsState.providers[name],
+      parsed.providers &&
+      parsed.providers[name] || {}
+    );
+
+
+    if(
+      !PROVIDERS[name].models.includes(
+        result.providers[name].model
+      )
+    ){
+
+      result.providers[name].model =
+        PROVIDERS[name].models[0];
+
+    }
+
+  });
+
+
+  result.chats =
+    Array.isArray(parsed.chats)
+      ? parsed.chats
+      : [];
+
+
+  result.council = Object.assign(
+    defaultsState.council,
+    parsed.council || {}
+  );
+
+
+  return result;
+
+}
+
+
+function save(){
+
+  try{
+
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(state)
+    );
+
+  }catch(error){
+
+    setStatus(
+      'Could not save browser state. ' +
+      error.message
+    );
+
+  }
+
+}
+
+
+function uid(){
+
+  return (
+    Date.now().toString(36) +
+    '-' +
+    Math.random().toString(36).slice(2,8)
+  );
+
+}
+
+
+function setStatus(text){
+
+  document.getElementById(
+    'status'
+  ).textContent = text;
+
+}
+
+
+function escapeHtml(value){
+
+  return String(value).replace(
+    /[&<>"']/g,
+    function(character){
+
+      return {
+        '&':'&amp;',
+        '<':'&lt;',
+        '>':'&gt;',
+        '"':'&quot;',
+        "'":'&#39;'
+      }[character];
+
+    }
+  );
+
+}
+
+
+function currentChat(){
+
+  return state.chats.find(
+    function(chat){
+      return chat.id === state.chatId;
+    }
+  ) || null;
+
+}
+
+
+function newChat(){
+
+  const chat = {
+
+    id:uid(),
+
+    title:'New Chat',
+
+    created:Date.now(),
+
+    updated:Date.now(),
+
+    messages:[]
+
+  };
+
+
+  state.chats.unshift(chat);
+
+  state.chatId = chat.id;
+
+  save();
+
+  render();
+
+  renderChats();
+
+}
+
+
+function ensureChat(){
+
+  if(!currentChat()){
+
+    newChat();
+
+  }
+
+}
+
+
+function render(){
+
+  const box =
+    document.getElementById('messages');
+
+  const chat = currentChat();
+
+
+  if(
+    !chat ||
+    !chat.messages.length
+  ){
+
+    box.innerHTML =
+      '<div class="empty">' +
+      'Start a conversation. Your chats stay in this browser.' +
+      '</div>';
+
+    return;
+
+  }
+
+
+  box.innerHTML = chat.messages.map(
+    function(message){
+
+      if(message.type === 'log'){
+
+        return (
+          '<details class="log">' +
+
+          '<summary>' +
+          escapeHtml(
+            message.label || 'Deliberation log'
+          ) +
+          '</summary>' +
+
+          '<pre>' +
+          escapeHtml(message.content) +
+          '</pre>' +
+
+          '</details>'
+        );
+
+      }
+
+
+      return (
+
+        '<div class="msg ' +
+
+        (
+          message.role === 'user'
+            ? 'user'
+            : message.error
+              ? 'error'
+              : 'assistant'
+        ) +
+
+        '">' +
+
+        '<div class="meta">' +
+
+        escapeHtml(
+          message.label ||
+          (
+            message.role === 'user'
+              ? 'You'
+              : 'LeoAI'
+          )
+        ) +
+
+        '</div>' +
+
+        escapeHtml(message.content) +
+
+        '</div>'
+
+      );
+
+    }
+  ).join('');
+
+
+  window.scrollTo(
+    0,
+    document.body.scrollHeight
+  );
+
+}
+
+
+function renderChats(){
+
+  const box =
+    document.getElementById('chatList');
+
+
+  if(!state.chats.length){
+
+    box.innerHTML =
+      '<div class="empty" style="padding:30px">' +
+      'No saved chats yet.' +
+      '</div>';
+
+    return;
+
+  }
+
+
+  box.innerHTML = state.chats.map(
+    function(chat){
+
+      return (
+
+        '<div class="chat-item">' +
+
+        '<button ' +
+        'class="chat-open" ' +
+        'data-open="' +
+        escapeHtml(chat.id) +
+        '" ' +
+        'type="button">' +
+
+        '<strong>' +
+        escapeHtml(chat.title) +
+        '</strong>' +
+
+        '<small>' +
+        new Date(
+          chat.updated
+        ).toLocaleString() +
+        '</small>' +
+
+        '</button>' +
+
+        '<button ' +
+        'class="btn danger" ' +
+        'data-delete="' +
+        escapeHtml(chat.id) +
+        '" ' +
+        'type="button">' +
+
+        'Delete' +
+
+        '</button>' +
+
+        '</div>'
+
+      );
+
+    }
+  ).join('');
+
+
+  box.querySelectorAll(
+    '[data-open]'
+  ).forEach(function(button){
+
+    button.onclick = function(){
+
+      state.chatId =
+        button.dataset.open;
+
+      save();
+
+      render();
+
+      closeChats();
+
+    };
+
+  });
+
+
+  box.querySelectorAll(
+    '[data-delete]'
+  ).forEach(function(button){
+
+    button.onclick = function(){
+
+      deleteChat(
+        button.dataset.delete
+      );
+
+    };
+
+  });
+
+}
+
+
+function deleteChat(id){
+
+  state.chats =
+    state.chats.filter(
+      function(chat){
+        return chat.id !== id;
+      }
+    );
+
+
+  if(state.chatId === id){
+
+    state.chatId =
+      state.chats[0]?.id || null;
+
+  }
+
+
+  save();
+
+  render();
+
+  renderChats();
+
+}
+
+
+function openChats(){
+
+  renderChats();
+
+  document
+    .getElementById('chatsModal')
+    .classList.add('open');
+
+}
+
+
+function closeChats(){
+
+  document
+    .getElementById('chatsModal')
+    .classList.remove('open');
+
+}
+
+
+function openSettings(){
+
+  renderSettings();
+
+  document
+    .getElementById('settingsPanel')
+    .classList.add('open');
+
+}
+
+
+function closeSettings(){
+
+  document
+    .getElementById('settingsPanel')
+    .classList.remove('open');
+
+}
+
+
+function renderSettings(){
+
+  const mode =
+    document.getElementById('taskMode');
+
+
+  mode.innerHTML =
+    Object.keys(MODES).map(
+      function(name){
+
+        return (
+          '<option>' +
+          escapeHtml(name) +
+          '</option>'
+        );
+
+      }
+    ).join('');
+
+
+  mode.value = state.mode;
+
+
+  document.getElementById(
+    'systemInstruction'
+  ).value =
+    state.instructions[state.mode] ||
+    MODES[state.mode];
+
+
+  const providerBox =
+    document.getElementById('providers');
+
+
+  providerBox.innerHTML =
+    Object.entries(PROVIDERS).map(
+      function(entry){
+
+        const name = entry[0];
+
+        const provider = entry[1];
+
+        const saved =
+          state.providers[name];
+
+
+        return (
+
+          '<div class="provider">' +
+
+          '<div class="provider-title">' +
+
+          '<span>' +
+          escapeHtml(name) +
+          '</span>' +
+
+          '<span class="pill">' +
+          (
+            saved.key
+              ? 'Key saved'
+              : 'No key'
+          ) +
+          '</span>' +
+
+          '</div>' +
+
+          '<small>' +
+          escapeHtml(
+            provider.endpoint
+          ) +
+          '</small>' +
+
+          '<div class="field">' +
+
+          '<label>API Key</label>' +
+
+          '<input ' +
+          'type="password" ' +
+          'data-key="' +
+          escapeHtml(name) +
+          '" ' +
+          'value="' +
+          escapeHtml(saved.key) +
+          '" ' +
+          'autocomplete="off" ' +
+          'placeholder="Paste your key">' +
+
+          '</div>' +
+
+          '<div class="field">' +
+
+          '<label>Model</label>' +
+
+          '<select data-model="' +
+          escapeHtml(name) +
+          '">' +
+
+          provider.models.map(
+            function(model){
+
+              return (
+                '<option>' +
+                escapeHtml(model) +
+                '</option>'
+              );
+
+            }
+          ).join('') +
+
+          '</select>' +
+
+          '</div>' +
+
+          '</div>'
+
+        );
+
+      }
+    ).join('');
+
+
+  providerBox.querySelectorAll(
+    '[data-model]'
+  ).forEach(function(select){
+
+    select.value =
+      state.providers[
+        select.dataset.model
+      ].model;
+
+
+    select.onchange =
+      function(){
+
+        state.providers[
+          select.dataset.model
+        ].model = select.value;
+
+        save();
+
+      };
+
+  });
+
+
+  providerBox.querySelectorAll(
+    '[data-key]'
+  ).forEach(function(input){
+
+    input.onchange =
+      function(){
+
+        state.providers[
+          input.dataset.key
+        ].key = input.value.trim();
+
+        save();
+
+        renderSettings();
+
+      };
+
+  });
+
+
+  const chairman =
+    document.getElementById('chairman');
+
+
+  const chairmanOptions = [];
+
+
+  Object.entries(PROVIDERS)
+    .forEach(function(entry){
+
+      const name = entry[0];
+
+      const provider = entry[1];
+
+
+      provider.models.forEach(
+        function(model){
+
+          chairmanOptions.push(
+
+            '<option value="' +
+
+            escapeHtml(
+              name + '|' + model
+            ) +
+
+            '">' +
+
+            escapeHtml(
+              name + ' / ' + model
+            ) +
+
+            '</option>'
+
+          );
+
+        }
+      );
+
+    });
+
+
+  chairman.innerHTML =
+    chairmanOptions.join('');
+
+
+  const firstProvider =
+    Object.entries(PROVIDERS)[0];
+
+
+  const fallbackChairman =
+    firstProvider[0] +
+    '|' +
+    firstProvider[1].models[0];
+
+
+  chairman.value =
+    state.council.chairman ||
+    fallbackChairman;
+
+
+  document.getElementById(
+    'round2'
+  ).checked =
+    !!state.council.round2;
+
+
+  document.getElementById(
+    'styleProfile'
+  ).textContent =
+    state.styleProfile ||
+    'No learned style yet. It updates after every 5 prompts.';
+
+}
+
+
+function buildSystem(){
+
+  const base =
+    state.instructions[state.mode] ||
+    MODES[state.mode];
+
+
+  const style =
+    state.styleProfile
+      ? '\n\nLearned style profile from prior prompts:\n' +
+        state.styleProfile
+      : '';
+
+
+  return base + style;
+
+}
+
+
+function addMessage(
+  role,
+  content,
+  label,
+  error
+){
+
+  const chat = currentChat();
+
+  if(!chat)return;
+
+
+  chat.messages.push({
+
+    role:role,
+
+    content:content,
+
+    label:label,
+
+    error:!!error
+
+  });
+
+
+  chat.updated = Date.now();
+
+
+  if(
+    role === 'user' &&
+    chat.title === 'New Chat'
+  ){
+
+    chat.title =
+      content.slice(0,48) ||
+      'New Chat';
+
+  }
+
+
+  save();
+
+  render();
+
+}
+
+
+function extractGemini(data){
+
+  return (
+    data?.candidates?.[0]
+      ?.content
+      ?.parts
+      ?.map(function(part){
+        return part.text || '';
+      })
+      .join('') ||
+    ''
+  );
+
+}
+
+
+function extractOpenAI(data){
+
+  return (
+    data?.choices?.[0]
+      ?.message
+      ?.content ||
+    ''
+  );
+
+}
+
+
+async function callProvider(
+  name,
+  messages,
+  modelOverride
+){
+
+  const provider =
+    PROVIDERS[name];
+
+  const config =
+    state.providers[name];
+
+
+  if(!config?.key){
+
+    throw new Error(
+      name +
+      ' has no saved API key.'
+    );
+
+  }
+
+
+  const model =
+    modelOverride ||
+    config.model;
+
+
+  const systemMessage =
+    messages.find(
+      function(message){
+        return message.role === 'system';
+      }
+    );
+
+
+  const system =
+    systemMessage?.content || '';
+
+
+  const chatMessages =
+    messages.filter(
+      function(message){
+        return message.role !== 'system';
+      }
+    );
+
+
+  if(provider.kind === 'gemini'){
+
+    const url =
+      provider.endpoint
+        .replace(
+          '{model}',
+          encodeURIComponent(model)
+        )
+        .replace(
+          '{key}',
+          encodeURIComponent(config.key)
+        );
+
+
+    const body = {
+
+      systemInstruction:{
+        parts:[
+          {
+            text:system
+          }
+        ]
+      },
+
+      contents:
+        chatMessages.map(
+          function(message){
+
+            return {
+
+              role:
+                message.role === 'assistant'
+                  ? 'model'
+                  : 'user',
+
+              parts:[
+                {
+                  text:message.content
+                }
+              ]
+
+            };
+
+          }
+        ),
+
+      generationConfig:{
+        temperature:.4
+      }
+
+    };
+
+
+    const response =
+      await fetch(
+        url,
+        {
+          method:'POST',
+          headers:{
+            'Content-Type':
+              'application/json'
+          },
+          body:JSON.stringify(body)
+        }
+      );
+
+
+    const data =
+      await response
+        .json()
+        .catch(function(){
+          return {};
+        });
+
+
+    if(!response.ok){
+
+      throw new Error(
+        data?.error?.message ||
+        'Gemini HTTP ' +
+        response.status
+      );
+
+    }
+
+
+    const output =
+      extractGemini(data);
+
+
+    if(!output){
+
+      throw new Error(
+        'Gemini returned no text.'
+      );
+
+    }
+
+
+    return output;
+
+  }
+
+
+  const headers = {
+
+    'Content-Type':
+      'application/json',
+
+    'Authorization':
+      'Bearer ' + config.key
+
+  };
+
+
+  if(name === 'OpenRouter'){
+
+    headers['HTTP-Referer'] =
+      location.href;
+
+  }
+
+
+  const body = {
+
+    model:model,
+
+    messages:[
+      {
+        role:'system',
+        content:system
+      },
+      ...chatMessages
+    ],
+
+    temperature:.4
+
+  };
+
+
+  const response =
+    await fetch(
+      provider.endpoint,
+      {
+        method:'POST',
+        headers:headers,
+        body:JSON.stringify(body)
+      }
+    );
+
+
+  const data =
+    await response
+      .json()
+      .catch(function(){
+        return {};
+      });
+
+
+  if(!response.ok){
+
+    throw new Error(
+      data?.error?.message ||
+      'HTTP ' +
+      response.status
+    );
+
+  }
+
+
+  const output =
+    extractOpenAI(data);
+
+
+  if(!output){
+
+    throw new Error(
+      name +
+      ' returned no text.'
+    );
+
+  }
+
+
+  return output;
+
+}
+
+
+async function send(){
+
+  const input =
+    document.getElementById('prompt');
+
+
+  const text =
+    input.value.trim();
+
+
+  if(!text)return;
+
+
+  input.value = '';
+
+  input.style.height = 'auto';
+
+
+  ensureChat();
+
+
+  addMessage(
+    'user',
+    text,
+    'You'
+  );
+
+
+  state.promptCount =
+    (state.promptCount || 0) + 1;
+
+
+  save();
+
+
+  if(
+    state.promptCount % 5 === 0
+  ){
+
+    await learnStyle();
+
+  }
+
+
+  const councilMode =
+    window.__mode === 'council';
+
+
+  setStatus(
+    councilMode
+      ? 'Council is thinking...'
+      : 'Thinking...'
+  );
+
+
+  const sendButton =
+    document.getElementById('sendBtn');
+
+
+  sendButton.disabled = true;
+
+
+  try{
+
+    if(councilMode){
+
+      await council(text);
+
+    }else{
+
+      await single(text);
+
+    }
+
+  }catch(error){
+
+    addMessage(
+      'assistant',
+      'Error: ' + error.message,
+      'LeoAI',
+      true
+    );
+
+  }finally{
+
+    sendButton.disabled = false;
+
+    setStatus('Ready');
+
+  }
+
+}
+
+
+async function single(text){
+
+  const enabled =
+    Object.keys(PROVIDERS)
+      .filter(function(name){
+
+        return state.providers[name].key;
+
+      });
+
+
+  if(!enabled.length){
+
+    throw new Error(
+      'No API key is saved. ' +
+      'Open Rules & Key and add at least one provider key.'
+    );
+
+  }
+
+
+  const providerName =
+    enabled[0];
+
+
+  const chat =
+    currentChat();
+
+
+  const messages = [
+
+    {
+      role:'system',
+      content:buildSystem()
+    },
+
+    ...chat.messages
+      .filter(function(message){
+
+        return (
+          message.role === 'user' ||
+          message.role === 'assistant'
+        );
+
+      })
+      .map(function(message){
+
+        return {
+
+          role:message.role,
+
+          content:message.content
+
+        };
+
+      })
+
+  ];
+
+
+  const output =
+    await callProvider(
+      providerName,
+      messages
+    );
+
+
+  addMessage(
+    'assistant',
+    output,
+    'LeoAI / ' + providerName
+  );
+
+}
+
+
+async function council(text){
+
+  const enabled =
+    Object.keys(PROVIDERS)
+      .filter(function(name){
+
+        return state.providers[name].key;
+
+      });
+
+
+  if(!enabled.length){
+
+    throw new Error(
+      'Council needs at least one saved provider key.'
+    );
+
+  }
+
+
+  const chat =
+    currentChat();
+
+
+  const baseMessages = [
+
+    {
+      role:'system',
+      content:buildSystem()
+    },
+
+    ...chat.messages
+      .filter(function(message){
+
+        return (
+          message.role === 'user' ||
+          message.role === 'assistant'
+        );
+
+      })
+      .slice(0,-1)
+      .map(function(message){
+
+        return {
+
+          role:message.role,
+
+          content:message.content
+
+        };
+
+      }),
+
+    {
+      role:'user',
+      content:text
+    }
+
+  ];
+
+
+  const results =
+    await Promise.allSettled(
+
+      enabled.map(
+        function(name){
+
+          return callProvider(
+            name,
+            baseMessages
+          );
+
+        }
+      )
+
+    );
+
+
+  const answers = [];
+
+  const log = [];
+
+
+  results.forEach(
+    function(result,index){
+
+      const providerName =
+        enabled[index];
+
+
+      if(
+        result.status ===
+        'fulfilled'
+      ){
+
+        answers.push({
+
+          provider:providerName,
+
+          text:result.value
+
+        });
+
+
+        log.push(
+          providerName +
+          ' succeeded.'
+        );
+
+      }else{
+
+        log.push(
+          providerName +
+          ' failed: ' +
+          result.reason.message
+        );
+
+      }
+
+    }
+  );
+
+
+  if(!answers.length){
+
+    throw new Error(
+      'Every configured provider failed. ' +
+      log.join(' ')
+    );
+
+  }
+
+
+  let critiques = [];
+
+
+  if(
+    state.council.round2 &&
+    answers.length > 1
+  ){
+
+    const critiquePrompt =
+
+      'Review these peer answers. ' +
+      'Identify useful points, conflicts, ' +
+      'unsupported claims and what the chairman ' +
+      'should preserve.\n\n' +
+
+      answers.map(function(answer){
+
+        return (
+          '[' +
+          answer.provider +
+          ']\n' +
+          answer.text
+        );
+
+      }).join('\n\n');
+
+
+    const critiqueResults =
+      await Promise.allSettled(
+
+        enabled.map(
+          function(name){
+
+            return callProvider(
+
+              name,
+
+              [
+                {
+                  role:'system',
+                  content:buildSystem()
+                },
+
+                {
+                  role:'user',
+                  content:critiquePrompt
+                }
+              ],
+
+              state.providers[name].model
+
+            );
+
+          }
+        )
+
+      );
+
+
+    critiqueResults.forEach(
+      function(result,index){
+
+        if(
+          result.status ===
+          'fulfilled'
+        ){
+
+          critiques.push({
+
+            provider:enabled[index],
+
+            text:result.value
+
+          });
+
+        }
+
+      }
+    );
+
+
+    log.push(
+      'Round 2 completed: ' +
+      critiques.length +
+      ' critique(s).'
+    );
+
+  }
+
+
+  const chairmanParts =
+    state.council.chairman
+      ? state.council.chairman.split('|')
+      : [];
+
+
+  let chairmanName =
+    chairmanParts[0];
+
+
+  let chairmanModel =
+    chairmanParts[1];
+
+
+  if(
+    !chairmanName ||
+    !state.providers[chairmanName]?.key
+  ){
+
+    chairmanName =
+      answers[0].provider;
+
+    chairmanModel =
+      state.providers[
+        chairmanName
+      ].model;
+
+  }
+
+
+  const synthesis =
+
+    'You are the Chairman. ' +
+    'Synthesize a single accurate final answer ' +
+    'from the peer responses. ' +
+    'Do not mention internal keys or fabricate consensus. ' +
+    'Resolve conflicts using reasoning.\n\n' +
+
+    'PEER RESPONSES:\n' +
+
+    answers.map(function(answer){
+
+      return (
+        '[' +
+        answer.provider +
+        ']\n' +
+        answer.text
+      );
+
+    }).join('\n\n') +
+
+    (
+
+      critiques.length
+
+        ? '\n\nROUND 2 CRITIQUES:\n' +
+
+          critiques.map(function(critique){
+
+            return (
+              '[' +
+              critique.provider +
+              ']\n' +
+              critique.text
+            );
+
+          }).join('\n\n')
+
+        : ''
+
+    );
+
+
+  const finalAnswer =
+    await callProvider(
+
+      chairmanName,
+
+      [
+        {
+          role:'system',
+          content:buildSystem()
+        },
+
+        {
+          role:'user',
+          content:synthesis
+        }
+      ],
+
+      chairmanModel
+
+    );
+
+
+  addMessage(
+    'assistant',
+    finalAnswer,
+    'Council / Chairman: ' +
+    chairmanName
+  );
+
+
+  const current =
+    currentChat();
+
+
+  current.messages.push({
+
+    type:'log',
+
+    content:
+      log.join('\n') +
+      '\n\nProviders consulted: ' +
+      answers.map(function(answer){
+
+        return answer.provider;
+
+      }).join(', '),
+
+    label:'Deliberation log'
+
+  });
+
+
+  save();
+
+  render();
+
+}
+
+
+async function learnStyle(){
+
+  const chat =
+    currentChat();
+
+
+  if(
+    !chat ||
+    !chat.messages.length
+  ){
+
+    return;
+
+  }
+
+
+  const recent =
+    chat.messages
+      .filter(function(message){
+
+        return message.role === 'user';
+
+      })
+      .slice(-5)
+      .map(function(message){
+
+        return message.content;
+
+      })
+      .join('\n---\n');
+
+
+  const enabled =
+    Object.keys(PROVIDERS)
+      .filter(function(name){
+
+        return state.providers[name].key;
+
+      });
+
+
+  if(!enabled.length){
+
+    return;
+
+  }
+
+
+  try{
+
+    const output =
+      await callProvider(
+
+        enabled[0],
+
+        [
+          {
+            role:'system',
+            content:
+              'Infer a short practical writing preference ' +
+              'profile from these user prompts. ' +
+              'Describe only observable preferences such ' +
+              'as desired depth, tone, structure and formatting. ' +
+              'Do not infer sensitive personal traits. ' +
+              'Return 4 to 7 bullet-like lines.'
+          },
+
+          {
+            role:'user',
+            content:recent
+          }
+        ]
+
+      );
+
+
+    state.styleProfile =
+      output.slice(0,1800);
+
+
+    save();
+
+
+  }catch(error){
+
+    /* Style learning is non-critical. */
+
+  }
+
+}
+
+
+function setMode(mode){
+
+  window.__mode = mode;
+
+
+  document
+    .getElementById('singleBtn')
+    .classList.toggle(
+      'active',
+      mode === 'single'
+    );
+
+
+  document
+    .getElementById('councilBtn')
+    .classList.toggle(
+      'active',
+      mode === 'council'
+    );
+
+
+  setStatus(
+    mode === 'council'
+      ? 'Council mode'
+      : 'Single mode'
+  );
+
+}
+
+
+function bind(){
+
+  document
+    .getElementById('chatsBtn')
+    .onclick =
+      openChats;
+
+
+  document
+    .getElementById('closeChats')
+    .onclick =
+      closeChats;
+
+
+  document
+    .getElementById('newChatBtn')
+    .onclick =
+      function(){
+
+        newChat();
+
+        closeChats();
+
+      };
+
+
+  document
+    .getElementById('rulesBtn')
+    .onclick =
+      openSettings;
+
+
+  document
+    .getElementById('closeSettings')
+    .onclick =
+      closeSettings;
+
+
+  document
+    .getElementById('singleBtn')
+    .onclick =
+      function(){
+
+        setMode('single');
+
+      };
+
+
+  document
+    .getElementById('councilBtn')
+    .onclick =
+      function(){
+
+        setMode('council');
+
+      };
+
+
+  document
+    .getElementById('sendBtn')
+    .onclick =
+      send;
+
+
+  document
+    .getElementById('prompt')
+    .addEventListener(
+      'keydown',
+      function(event){
+
+        if(
+          event.key === 'Enter' &&
+          !event.shiftKey
+        ){
+
+          event.preventDefault();
+
+          send();
+
+        }
+
+      }
+    );
+
+
+  document
+    .getElementById('prompt')
+    .addEventListener(
+      'input',
+      function(event){
+
+        event.target.style.height =
+          'auto';
+
+        event.target.style.height =
+          Math.min(
+            event.target.scrollHeight,
+            160
+          ) +
+          'px';
+
+      }
+    );
+
+
+  document
+    .getElementById('taskMode')
+    .onchange =
+      function(event){
+
+        state.mode =
+          event.target.value;
+
+        save();
+
+        renderSettings();
+
+      };
+
+
+  document
+    .getElementById('saveInstruction')
+    .onclick =
+      function(){
+
+        state.instructions[state.mode] =
+          document
+            .getElementById(
+              'systemInstruction'
+            )
+            .value
+            .trim() ||
+          MODES[state.mode];
+
+
+        save();
+
+        setStatus(
+          'Instructions saved'
+        );
+
+      };
+
+
+  document
+    .getElementById('resetInstruction')
+    .onclick =
+      function(){
+
+        state.instructions[state.mode] =
+          MODES[state.mode];
+
+        save();
+
+        renderSettings();
+
+      };
+
+
+  document
+    .getElementById('chairman')
+    .onchange =
+      function(event){
+
+        state.council.chairman =
+          event.target.value;
+
+        save();
+
+      };
+
+
+  document
+    .getElementById('round2')
+    .onchange =
+      function(event){
+
+        state.council.round2 =
+          event.target.checked;
+
+        save();
+
+      };
+
+
+  document
+    .getElementById('resetStyle')
+    .onclick =
+      function(){
+
+        state.styleProfile = '';
+
+        save();
+
+        renderSettings();
+
+      };
+
+
+  document
+    .getElementById('clearState')
+    .onclick =
+      function(){
+
+        if(
+          confirm(
+            'Clear all LeoAI local data?'
+          )
+        ){
+
+          localStorage.removeItem(
+            STORAGE_KEY
+          );
+
+          state = defaults();
+
+          newChat();
+
+          renderSettings();
+
+          setStatus(
+            'Local data cleared'
+          );
+
+        }
+
+      };
+
+
+  document
+    .getElementById('chatsModal')
+    .addEventListener(
+      'click',
+      function(event){
+
+        if(
+          event.target.id ===
+          'chatsModal'
+        ){
+
+          closeChats();
+
+        }
+
+      }
+    );
+
+
+  document
+    .getElementById('settingsPanel')
+    .addEventListener(
+      'click',
+      function(event){
+
+        if(
+          event.target.id ===
+          'settingsPanel'
+        ){
+
+          closeSettings();
+
+        }
+
+      }
+    );
+
+}
+
+
+window.__mode = 'single';
+
+bind();
+
+ensureChat();
+
+render();
+
+renderSettings();
+
+})();
+</script>
+
 </body>
 </html>
