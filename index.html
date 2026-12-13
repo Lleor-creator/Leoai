@@ -1,4 +1,3 @@
-@'
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#EFE6D4">
-<title>LeoAI â€” Multi-Model Council</title>
+<title>LeoAI &mdash; Multi-Model Council</title>
 <style>
 :root {
   --paper: #EFE6D4;
@@ -29,17 +28,17 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 header {
-  padding: 10px 14px;
+  padding: 10px 12px;
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   background: var(--card);
   flex-shrink: 0;
 }
 header h1 {
   margin: 0;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 700;
   flex: 1;
   letter-spacing: -0.2px;
@@ -54,9 +53,9 @@ header h1 {
 .engine-pill button {
   background: transparent;
   border: none;
-  padding: 5px 11px;
+  padding: 4px 10px;
   border-radius: 16px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--muted);
   cursor: pointer;
@@ -69,9 +68,9 @@ header h1 {
   background: none;
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 6px 10px;
+  padding: 5px 9px;
   color: var(--ink);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
 }
@@ -186,15 +185,15 @@ details.deliberation summary {
   flex-shrink: 0;
 }
 #send:disabled { opacity: 0.5; cursor: not-allowed; }
-#drawer {
+.modal-bg {
   position: fixed;
   inset: 0;
   background: rgba(28,36,48,0.4);
   display: none;
   z-index: 10;
 }
-#drawer.open { display: block; }
-#drawer-panel {
+.modal-bg.open { display: block; }
+.drawer-panel {
   position: absolute;
   bottom: 0;
   left: 0;
@@ -206,7 +205,7 @@ details.deliberation summary {
   padding: 16px;
   box-shadow: 0 -4px 20px rgba(0,0,0,0.12);
 }
-#drawer-panel h2 { margin: 0 0 8px; font-size: 16px; }
+.drawer-panel h2 { margin: 0 0 8px; font-size: 16px; }
 label {
   display: block;
   font-size: 12.5px;
@@ -258,7 +257,6 @@ textarea { min-height: 76px; resize: vertical; }
   font-weight: 600;
 }
 .actions button.primary { background: var(--copper); color: #fff; border-color: var(--copper); }
-#clear { color: var(--copper); }
 .note { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
 .status-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .badge {
@@ -269,17 +267,32 @@ textarea { min-height: 76px; resize: vertical; }
   color: var(--muted);
 }
 .badge.ready { background: #dce8e2; color: #1e4d3b; font-weight: 600; }
+.chat-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.chat-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #fff;
+  cursor: pointer;
+}
+.chat-item.active { border-color: var(--copper); background: #f9efe9; }
+.chat-title { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 75%; }
+.del-chat { background: none; border: none; color: var(--copper); font-weight: 700; cursor: pointer; font-size: 14px; }
 </style>
 </head>
 <body>
 
 <header>
+  <button class="icon-btn" id="openChats">Chats</button>
   <h1>LeoAI</h1>
-  <div class="engine-pill" title="Switch between fast single model and multi-model Council">
+  <div class="engine-pill">
     <button id="btnSingle" class="active">Single</button>
     <button id="btnCouncil">Council</button>
   </div>
-  <button class="icon-btn" id="openDrawer">Rules & Key</button>
+  <button class="icon-btn" id="openDrawer">Rules &amp; Key</button>
 </header>
 
 <div id="chat"></div>
@@ -289,12 +302,26 @@ textarea { min-height: 76px; resize: vertical; }
   <button id="send">&uarr;</button>
 </div>
 
-<div id="drawer">
-  <div id="drawer-panel">
+<div id="chatsModal" class="modal-bg">
+  <div class="drawer-panel">
+    <div class="row" style="justify-content:space-between;">
+      <h2 style="margin:0;">Saved Chats</h2>
+      <button id="newChatBtn" class="icon-btn" style="background:var(--copper);color:#fff;border:none;">+ New Chat</button>
+    </div>
+    <div class="note">Stored locally in your browser on this device.</div>
+    <div id="chatList" class="chat-list"></div>
+    <div class="actions">
+      <button id="closeChats">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="drawer" class="modal-bg">
+  <div class="drawer-panel">
     <h2>LeoAI Configuration</h2>
     <div class="status-badges" id="keyBadges"></div>
 
-    <label>Configure Provider Key & Default Model</label>
+    <label>Configure Provider Key &amp; Default Model</label>
     <select id="provider">
       <option value="gemini">Gemini</option>
       <option value="grok">xAI Grok</option>
@@ -310,7 +337,7 @@ textarea { min-height: 76px; resize: vertical; }
         <button class="icon-btn" id="toggleKey">Show</button>
       </div>
     </div>
-    <div id="webllmNote" class="note" style="display:none;">Local open models via WebGPU. Cached in browser after first download. Excluded from cloud Council rounds.</div>
+    <div id="webllmNote" class="note" style="display:none;">Local open models via WebGPU. Cached in browser after first download.</div>
 
     <label>Model for Selected Provider</label>
     <select id="model"></select>
@@ -322,11 +349,10 @@ textarea { min-height: 76px; resize: vertical; }
       <option value="openrouter">OpenRouter</option>
       <option value="groq">Groq</option>
     </select>
-    <div class="note">Council Mode queries every cloud provider with a saved key in parallel, then asks the Chairman to merge the best points.</div>
 
     <label class="check-row">
       <input type="checkbox" id="deepDebate">
-      <span>Enable Round 2 Peer Critique (models review each other before synthesis)</span>
+      <span>Enable Round 2 Peer Critique (models review each other)</span>
     </label>
 
     <label>Task Mode</label>
@@ -336,11 +362,11 @@ textarea { min-height: 76px; resize: vertical; }
     <textarea id="systemInstruction"></textarea>
 
     <label>Auto-Learned Style Profile (Updates every 5 prompts)</label>
-    <textarea id="learnedProfile" placeholder="Learns your formatting and tone preferences automatically as you prompt..."></textarea>
+    <textarea id="learnedProfile" placeholder="Learns your formatting and tone preferences automatically..."></textarea>
 
     <div class="actions">
       <button id="saveSettings" class="primary">Save</button>
-      <button id="clear">Clear Chat</button>
+      <button id="clear" style="color:var(--copper);">Clear Current Chat</button>
       <button id="closeDrawer">Close</button>
     </div>
   </div>
@@ -351,6 +377,7 @@ const $ = id => document.getElementById(id);
 const chatEl = $('chat');
 const promptEl = $('prompt');
 const drawer = $('drawer');
+const chatsModal = $('chatsModal');
 const providerEl = $('provider');
 const keyEl = $('apiKey');
 const modelEl = $('model');
@@ -408,10 +435,21 @@ const PROVIDER_LABELS = {
 
 let currentMode = 'brief';
 let engineMode = 'single';
-let history = [];
+let sessions = [];
+let activeSessionId = null;
 let userPromptCount = 0;
 let webllmEngine = null;
 let webllmModel = null;
+
+function getActiveSession() {
+  let s = sessions.find(x => x.id === activeSessionId);
+  if (!s) {
+    s = { id: 'chat_' + Date.now(), title: 'New Chat', messages: [] };
+    sessions.unshift(s);
+    activeSessionId = s.id;
+  }
+  return s;
+}
 
 function loadState() {
   const saved = JSON.parse(localStorage.getItem('leoaiState') || '{}');
@@ -420,9 +458,19 @@ function loadState() {
   deepDebateEl.checked = !!saved.deepDebate;
   currentMode = saved.mode || 'brief';
   engineMode = saved.engineMode || 'single';
-  history = saved.history || [];
   userPromptCount = saved.userPromptCount || 0;
   learnedEl.value = localStorage.getItem('leoaiLearnedProfile') || '';
+
+  sessions = saved.sessions || [];
+  if (sessions.length === 0 && saved.history && saved.history.length > 0) {
+    sessions.push({
+      id: 'chat_' + Date.now(),
+      title: saved.history[0].content.slice(0, 32) || 'Previous Chat',
+      messages: saved.history
+    });
+  }
+  activeSessionId = saved.activeSessionId || (sessions[0] && sessions[0].id) || null;
+  getActiveSession();
 
   updateEngineToggle();
   updateKeyAndModels();
@@ -441,7 +489,8 @@ function saveState() {
     deepDebate: deepDebateEl.checked,
     mode: currentMode,
     engineMode,
-    history,
+    sessions,
+    activeSessionId,
     userPromptCount
   }));
   if (providerEl.value !== 'webllm') {
@@ -456,9 +505,45 @@ function saveState() {
   updateBadges();
 }
 
+function renderChatList() {
+  const list = $('chatList');
+  list.innerHTML = '';
+  sessions.forEach(s => {
+    const row = document.createElement('div');
+    row.className = 'chat-item' + (s.id === activeSessionId ? ' active' : '');
+    const title = document.createElement('span');
+    title.className = 'chat-title';
+    title.textContent = s.title || 'New Chat';
+    row.appendChild(title);
+
+    const del = document.createElement('button');
+    del.className = 'del-chat';
+    del.textContent = 'Delete';
+    del.onclick = e => {
+      e.stopPropagation();
+      sessions = sessions.filter(x => x.id !== s.id);
+      if (activeSessionId === s.id) {
+        activeSessionId = (sessions[0] && sessions[0].id) || null;
+        getActiveSession();
+      }
+      saveState();
+      renderChatList();
+      renderHistory();
+    };
+    row.appendChild(del);
+
+    row.onclick = () => {
+      activeSessionId = s.id;
+      saveState();
+      renderHistory();
+      chatsModal.classList.remove('open');
+    };
+    list.appendChild(row);
+  });
+}
+
 function updateEngineToggle() {
-  $('btnSingle').classList.toggle('active', engineMode === 'single');
-  $('btnCouncil').classList.toggle('active', engineMode === 'council');
+  $('btnSingle').classList.toggle('active', engineMode === 'single');$('btnCouncil').classList.toggle('active', engineMode === 'council');
 }
 
 function updateBadges() {
@@ -468,7 +553,7 @@ function updateBadges() {
     const hasKey = !!(localStorage.getItem(p + 'Key') || '').trim();
     const span = document.createElement('span');
     span.className = 'badge' + (hasKey ? ' ready' : '');
-    span.textContent = PROVIDER_LABELS[p] + (hasKey ? ' âœ“' : ' (no key)');
+    span.textContent = PROVIDER_LABELS[p] + (hasKey ? ' [OK]' : ' (no key)');
     wrap.appendChild(span);
   });
 }
@@ -517,7 +602,8 @@ function buildEffectiveSystemPrompt() {
 
 function renderHistory() {
   chatEl.innerHTML = '';
-  history.forEach(m => addMsg(m.role, m.content, false, m.deliberation || null));
+  const session = getActiveSession();
+  session.messages.forEach(m => addMsg(m.role, m.content, false, m.deliberation || null));
   chatEl.scrollTop = chatEl.scrollHeight;
 }
 
@@ -555,7 +641,11 @@ function addMsg(role, content, save = true, deliberation = null) {
   chatEl.scrollTop = chatEl.scrollHeight;
 
   if (save && role !== 'error') {
-    history.push({ role, content, deliberation });
+    const session = getActiveSession();
+    if (role === 'user' && session.messages.length === 0) {
+      session.title = content.slice(0, 36);
+    }
+    session.messages.push({ role, content, deliberation });
     saveState();
   }
 }
@@ -565,10 +655,7 @@ async function callGemini(key, model, system, messages, temp) {
     role: m.role === 'assistant' ? 'model' : 'user',
     parts: [{ text: m.content }]
   }));
-  const body = {
-    contents,
-    generationConfig: { temperature: temp }
-  };
+  const body = { contents, generationConfig: { temperature: temp } };
   if (system) body.systemInstruction = { parts: [{ text: system }] };
   const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(key);
   const res = await fetch(url, {
@@ -576,262 +663,4 @@ async function callGemini(key, model, system, messages, temp) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body)
   });
-  if (!res.ok) throw new Error(await res.text());
-  const data = await res.json();
-  return data.candidates?.[0]?.content?.parts?.[0]?.text || '(no response)';
-}
-
-async function callOpenAICompatible(url, key, model, system, messages, temp) {
-  const msgs = [];
-  if (system) msgs.push({ role: 'system', content: system });
-  msgs.push(...messages.map(m => ({ role: m.role, content: m.content })));
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer ' + key
-    },
-    body: JSON.stringify({ model, messages: msgs, temperature: temp })
-  });
-  if (!res.ok) throw new Error(await res.text());
-  const data = await res.json();
-  return data.choices?.[0]?.message?.content || '(no response)';
-}
-
-async function getWebLLMEngine(model, progressEl) {
-  if (webllmEngine && webllmModel === model) return webllmEngine;
-  if (webllmEngine) {
-    try { await webllmEngine.unload(); } catch {}
-  }
-  const webllm = await import('https://esm.run/@mlc-ai/web-llm');
-  webllmEngine = await webllm.CreateMLCEngine(model, {
-    initProgressCallback: p => {
-      if (progressEl) progressEl.textContent = 'Loading local modelâ€¦ ' + Math.round((p.progress || 0) * 100) + '%';
-    }
-  });
-  webllmModel = model;
-  return webllmEngine;
-}
-
-async function callWebLLM(model, system, messages, temp, progressEl) {
-  const engine = await getWebLLMEngine(model, progressEl);
-  const msgs = [];
-  if (system) msgs.push({ role: 'system', content: system });
-  msgs.push(...messages.map(m => ({ role: m.role, content: m.content })));
-  const reply = await engine.chat.completions.create({ messages: msgs, temperature: temp });
-  return reply.choices?.[0]?.message?.content || '(no response)';
-}
-
-async function dispatchProvider(provider, system, messages, temp, thinkingEl = null) {
-  const key = (localStorage.getItem(provider + 'Key') || '').trim();
-  const savedModel = localStorage.getItem(provider + 'Model');
-  const model = (savedModel && PROVIDER_MODELS[provider].includes(savedModel))
-    ? savedModel
-    : PROVIDER_MODELS[provider][0];
-
-  if (provider === 'webllm') {
-    return await callWebLLM(model, system, messages, temp, thinkingEl);
-  }
-  if (!key) throw new Error('Missing API key for ' + PROVIDER_LABELS[provider]);
-
-  if (provider === 'gemini') return await callGemini(key, model, system, messages, temp);
-  if (provider === 'grok') return await callOpenAICompatible('https://api.x.ai/v1/chat/completions', key, model, system, messages, temp);
-  if (provider === 'openrouter') return await callOpenAICompatible('https://openrouter.ai/api/v1/chat/completions', key, model, system, messages, temp);
-  if (provider === 'groq') return await callOpenAICompatible('https://api.groq.com/openai/v1/chat/completions', key, model, system, messages, temp);
-  throw new Error('Unknown provider');
-}
-
-async function runCouncil(userText, system, temp, statusEl) {
-  const activeProviders = ['gemini', 'grok', 'openrouter', 'groq'].filter(
-    p => !!(localStorage.getItem(p + 'Key') || '').trim()
-  );
-
-  if (activeProviders.length < 2) {
-    throw new Error('Council Mode needs at least 2 cloud API keys saved in Rules & Key.');
-  }
-
-  statusEl.textContent = 'Council Round 1: ' + activeProviders.map(p => PROVIDER_LABELS[p]).join(', ') + ' thinkingâ€¦';
-  const round1Results = await Promise.allSettled(
-    activeProviders.map(async p => ({
-      provider: p,
-      label: PROVIDER_LABELS[p],
-      text: await dispatchProvider(p, system, history, temp)
-    }))
-  );
-
-  const proposals = round1Results
-    .filter(r => r.status === 'fulfilled')
-    .map(r => r.value);
-
-  if (proposals.length === 0) {
-    const firstErr = round1Results[0]?.reason?.message || 'All Council models failed.';
-    throw new Error(firstErr);
-  }
-
-  let deliberationLog = proposals.map(p => ({
-    label: p.label + ' â€” Initial Proposal',
-    text: p.text
-  }));
-
-  let debateSummary = proposals.map(p => '[' + p.label + ' Proposal]:\n' + p.text).join('\n\n---\n\n');
-
-  if (deepDebateEl.checked && proposals.length >= 2) {
-    statusEl.textContent = 'Council Round 2: Cross-examining proposals for errorsâ€¦';
-    const critiqueResults = await Promise.allSettled(
-      proposals.map(async member => {
-        const peerDrafts = proposals
-          .filter(other => other.provider !== member.provider)
-          .map(other => '[' + other.label + ']: ' + other.text)
-          .join('\n\n');
-        const critiquePrompt = [
-          {
-            role: 'user',
-            content: 'User Question:\n' + userText + '\n\nOther AI Proposals:\n' + peerDrafts + '\n\nBriefly list any factual errors, flawed logic, missing edge cases, or superior points in the proposals above.'
-          }
-        ];
-        return {
-          label: member.label + ' â€” Peer Critique',
-          text: await dispatchProvider(member.provider, 'You are a critical technical reviewer. Be concise and objective.', critiquePrompt, 0.2)
-        };
-      })
-    );
-
-    const critiques = critiqueResults.filter(r => r.status === 'fulfilled').map(r => r.value);
-    if (critiques.length > 0) {
-      deliberationLog = [...deliberationLog, ...critiques];
-      debateSummary += '\n\n=== PEER CRITIQUES ===\n\n' + critiques.map(c => '[' + c.label + ']:\n' + c.text).join('\n\n');
-    }
-  }
-
-  const chosenChair = activeProviders.includes(chairmanEl.value) ? chairmanEl.value : proposals[0].provider;
-  statusEl.textContent = 'Synthesizing final verdict via ' + PROVIDER_LABELS[chosenChair] + 'â€¦';
-
-  const synthesisMessages = [
-    {
-      role: 'user',
-      content: 'Original User Request:\n' + userText + '\n\nCouncil Deliberation:\n' + debateSummary + '\n\nSynthesize the single best, accurate, and unified response for the user. Resolve any disagreements, discard weak or flawed points, and follow all system formatting instructions strictly without mentioning the council process.'
-    }
-  ];
-
-  const finalVerdict = await dispatchProvider(chosenChair, system, synthesisMessages, temp);
-  return { finalVerdict, deliberationLog };
-}
-
-async function updateLearnedPreferences() {
-  const userMsgs = history.filter(m => m.role === 'user').slice(-8).map(m => m.content);
-  if (userMsgs.length < 3) return;
-
-  const helperProvider = ['gemini', 'groq', 'openrouter', 'grok'].find(
-    p => !!(localStorage.getItem(p + 'Key') || '').trim()
-  );
-  if (!helperProvider) return;
-
-  try {
-    const analysisPrompt = [
-      {
-        role: 'user',
-        content: 'Analyze these recent prompts from the user and extract up to 5 concise bullet points describing their recurring communication preferences, technical domain, and formatting habits. Output ONLY the bullet points:\n\n' + userMsgs.join('\n---\n')
-      }
-    ];
-    const summary = await dispatchProvider(helperProvider, 'Extract concise user style preferences.', analysisPrompt, 0.2);
-    if (summary && !summary.startsWith('(no response)')) {
-      learnedEl.value = summary.trim();
-      localStorage.setItem('leoaiLearnedProfile', learnedEl.value);
-    }
-  } catch {}
-}
-
-async function send() {
-  const text = promptEl.value.trim();
-  if (!text) return;
-
-  promptEl.value = '';
-  promptEl.style.height = 'auto';
-  $('send').disabled = true;
-
-  addMsg('user', text, true);
-
-  const thinkingWrap = document.createElement('div');
-  thinkingWrap.className = 'msg-wrap assistant';
-  const thinking = document.createElement('div');
-  thinking.className = 'msg assistant';
-  thinking.textContent = 'â€¦';
-  thinkingWrap.appendChild(thinking);
-  chatEl.appendChild(thinkingWrap);
-  chatEl.scrollTop = chatEl.scrollHeight;
-
-  const system = buildEffectiveSystemPrompt();
-  const temp = MODES[currentMode].temp;
-
-  try {
-    if (engineMode === 'council') {
-      const { finalVerdict, deliberationLog } = await runCouncil(text, system, temp, thinking);
-      thinkingWrap.remove();
-      addMsg('assistant', finalVerdict, true, deliberationLog);
-    } else {
-      const reply = await dispatchProvider(providerEl.value, system, history, temp, thinking);
-      thinkingWrap.remove();
-      addMsg('assistant', reply, true);
-    }
-
-    userPromptCount++;
-    saveState();
-    if (userPromptCount % 5 === 0) {
-      updateLearnedPreferences();
-    }
-  } catch (e) {
-    thinkingWrap.remove();
-    history.pop();
-    saveState();
-    addMsg('error', 'Error: ' + (e.message || e), false);
-  } finally {
-    $('send').disabled = false;
-  }
-}
-
-$('btnSingle').onclick = () => {
-  engineMode = 'single';
-  updateEngineToggle();
-  saveState();
-};
-$('btnCouncil').onclick = () => {
-  engineMode = 'council';
-  updateEngineToggle();
-  saveState();
-};
-
-$('send').onclick = send;
-promptEl.addEventListener('input', () => {
-  promptEl.style.height = 'auto';
-  promptEl.style.height = Math.min(promptEl.scrollHeight, 120) + 'px';
-});
-promptEl.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && !e.shiftKey) {
-    e.preventDefault();
-    send();
-  }
-});
-
-$('openDrawer').onclick = () => drawer.classList.add('open');
-$('closeDrawer').onclick = () => drawer.classList.remove('open');
-drawer.onclick = e => { if (e.target === drawer) drawer.classList.remove('open'); };
-$('saveSettings').onclick = () => {
-  saveState();
-  drawer.classList.remove('open');
-};
-$('clear').onclick = () => {
-  history = [];
-  saveState();
-  renderHistory();
-};
-$('toggleKey').onclick = () => {
-  keyEl.type = keyEl.type === 'password' ? 'text' : 'password';
-  $('toggleKey').textContent = keyEl.type === 'password' ? 'Show' : 'Hide';
-};
-providerEl.onchange = updateKeyAndModels;
-
-loadState();
-</script>
-</body>
-</html>
-'@ | Set-Content -Path index.html -Encoding UTF8
+  if (!res.ok) throw new Error(await res
