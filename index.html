@@ -1,3 +1,4 @@
+@'
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -90,7 +91,6 @@ header h1 {
 .msg-wrap.user { align-self: flex-end; }
 .msg-wrap.assistant { align-self: flex-start; }
 .msg-wrap.error { align-self: center; max-width: 95%; }
-
 .msg {
   padding: 10px 14px;
   border-radius: 14px;
@@ -186,7 +186,6 @@ details.deliberation summary {
   flex-shrink: 0;
 }
 #send:disabled { opacity: 0.5; cursor: not-allowed; }
-
 #drawer {
   position: fixed;
   inset: 0;
@@ -347,7 +346,7 @@ textarea { min-height: 76px; resize: vertical; }
   </div>
 </div>
 
-<script type="module">
+<script>
 const $ = id => document.getElementById(id);
 const chatEl = $('chat');
 const promptEl = $('prompt');
@@ -408,7 +407,7 @@ const PROVIDER_LABELS = {
 };
 
 let currentMode = 'brief';
-let engineMode = 'single'; // 'single' | 'council'
+let engineMode = 'single';
 let history = [];
 let userPromptCount = 0;
 let webllmEngine = null;
@@ -513,10 +512,7 @@ function renderModes() {
 function buildEffectiveSystemPrompt() {
   const base = systemEl.value.trim();
   const learned = learnedEl.value.trim();
-  return learned ? `${base}
-
-User Style Preferences:
-${learned}` : base;
+  return learned ? [base, '', 'User Style Preferences:', learned].join('\n') : base;
 }
 
 function renderHistory() {
@@ -538,7 +534,7 @@ function addMsg(role, content, save = true, deliberation = null) {
     const details = document.createElement('details');
     details.className = 'deliberation';
     const summary = document.createElement('summary');
-    summary.textContent = `View Council Deliberation (${deliberation.length} models)`;
+    summary.textContent = 'View Council Deliberation (' + deliberation.length + ' models)';
     details.appendChild(summary);
 
     deliberation.forEach(item => {
@@ -574,7 +570,7 @@ async function callGemini(key, model, system, messages, temp) {
     generationConfig: { temperature: temp }
   };
   if (system) body.systemInstruction = { parts: [{ text: system }] };
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+  const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(key);
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -610,7 +606,7 @@ async function getWebLLMEngine(model, progressEl) {
   const webllm = await import('https://esm.run/@mlc-ai/web-llm');
   webllmEngine = await webllm.CreateMLCEngine(model, {
     initProgressCallback: p => {
-      if (progressEl) progressEl.textContent = `Loading local model… ${Math.round((p.progress || 0) * 100)}%`;
+      if (progressEl) progressEl.textContent = 'Loading local model… ' + Math.round((p.progress || 0) * 100) + '%';
     }
   });
   webllmModel = model;
@@ -636,7 +632,7 @@ async function dispatchProvider(provider, system, messages, temp, thinkingEl = n
   if (provider === 'webllm') {
     return await callWebLLM(model, system, messages, temp, thinkingEl);
   }
-  if (!key) throw new Error(`Missing API key for ${PROVIDER_LABELS[provider]}`);
+  if (!key) throw new Error('Missing API key for ' + PROVIDER_LABELS[provider]);
 
   if (provider === 'gemini') return await callGemini(key, model, system, messages, temp);
   if (provider === 'grok') return await callOpenAICompatible('https://api.x.ai/v1/chat/completions', key, model, system, messages, temp);
@@ -654,8 +650,7 @@ async function runCouncil(userText, system, temp, statusEl) {
     throw new Error('Council Mode needs at least 2 cloud API keys saved in Rules & Key.');
   }
 
-  // Round 1: Parallel Independent Proposals
-  statusEl.textContent = `Council Round 1: ${activeProviders.map(p => PROVIDER_LABELS[p]).join(', ')} thinking…`;
+  statusEl.textContent = 'Council Round 1: ' + activeProviders.map(p => PROVIDER_LABELS[p]).join(', ') + ' thinking…';
   const round1Results = await Promise.allSettled(
     activeProviders.map(async p => ({
       provider: p,
@@ -674,42 +669,28 @@ async function runCouncil(userText, system, temp, statusEl) {
   }
 
   let deliberationLog = proposals.map(p => ({
-    label: `${p.label} — Initial Proposal`,
+    label: p.label + ' — Initial Proposal',
     text: p.text
   }));
 
-  let debateSummary = proposals.map(p => `[${p.label} Proposal]:
-${p.text}`).join('
+  let debateSummary = proposals.map(p => '[' + p.label + ' Proposal]:\n' + p.text).join('\n\n---\n\n');
 
----
-
-');
-
-  // Optional Round 2: Cross-Examination
   if (deepDebateEl.checked && proposals.length >= 2) {
     statusEl.textContent = 'Council Round 2: Cross-examining proposals for errors…';
     const critiqueResults = await Promise.allSettled(
       proposals.map(async member => {
         const peerDrafts = proposals
           .filter(other => other.provider !== member.provider)
-          .map(other => `[${other.label}]: ${other.text}`)
-          .join('
-
-');
+          .map(other => '[' + other.label + ']: ' + other.text)
+          .join('\n\n');
         const critiquePrompt = [
           {
             role: 'user',
-            content: `User Question:
-${userText}
-
-Other AI Proposals:
-${peerDrafts}
-
-Briefly list any factual errors, flawed logic, missing edge cases, or superior points in the proposals above.`
+            content: 'User Question:\n' + userText + '\n\nOther AI Proposals:\n' + peerDrafts + '\n\nBriefly list any factual errors, flawed logic, missing edge cases, or superior points in the proposals above.'
           }
         ];
         return {
-          label: `${member.label} — Peer Critique`,
+          label: member.label + ' — Peer Critique',
           text: await dispatchProvider(member.provider, 'You are a critical technical reviewer. Be concise and objective.', critiquePrompt, 0.2)
         };
       })
@@ -718,31 +699,17 @@ Briefly list any factual errors, flawed logic, missing edge cases, or superior p
     const critiques = critiqueResults.filter(r => r.status === 'fulfilled').map(r => r.value);
     if (critiques.length > 0) {
       deliberationLog = [...deliberationLog, ...critiques];
-      debateSummary += '
-
-=== PEER CRITIQUES ===
-
-' + critiques.map(c => `[${c.label}]:
-${c.text}`).join('
-
-');
+      debateSummary += '\n\n=== PEER CRITIQUES ===\n\n' + critiques.map(c => '[' + c.label + ']:\n' + c.text).join('\n\n');
     }
   }
 
-  // Round 3: Chairman Synthesis
   const chosenChair = activeProviders.includes(chairmanEl.value) ? chairmanEl.value : proposals[0].provider;
-  statusEl.textContent = `Synthesizing final verdict via ${PROVIDER_LABELS[chosenChair]}…`;
+  statusEl.textContent = 'Synthesizing final verdict via ' + PROVIDER_LABELS[chosenChair] + '…';
 
   const synthesisMessages = [
     {
       role: 'user',
-      content: `Original User Request:
-${userText}
-
-Council Deliberation:
-${debateSummary}
-
-Synthesize the single best, accurate, and unified response for the user. Resolve any disagreements, discard weak or flawed points, and follow all system formatting instructions strictly without mentioning the council process.`
+      content: 'Original User Request:\n' + userText + '\n\nCouncil Deliberation:\n' + debateSummary + '\n\nSynthesize the single best, accurate, and unified response for the user. Resolve any disagreements, discard weak or flawed points, and follow all system formatting instructions strictly without mentioning the council process.'
     }
   ];
 
@@ -763,11 +730,7 @@ async function updateLearnedPreferences() {
     const analysisPrompt = [
       {
         role: 'user',
-        content: `Analyze these recent prompts from the user and extract up to 5 concise bullet points describing their recurring communication preferences, technical domain, and formatting habits. Output ONLY the bullet points:
-
-${userMsgs.join('
----
-')}`
+        content: 'Analyze these recent prompts from the user and extract up to 5 concise bullet points describing their recurring communication preferences, technical domain, and formatting habits. Output ONLY the bullet points:\n\n' + userMsgs.join('\n---\n')
       }
     ];
     const summary = await dispatchProvider(helperProvider, 'Extract concise user style preferences.', analysisPrompt, 0.2);
@@ -775,9 +738,7 @@ ${userMsgs.join('
       learnedEl.value = summary.trim();
       localStorage.setItem('leoaiLearnedProfile', learnedEl.value);
     }
-  } catch {
-    // Silent background update failure
-  }
+  } catch {}
 }
 
 async function send() {
@@ -820,7 +781,6 @@ async function send() {
     }
   } catch (e) {
     thinkingWrap.remove();
-    // Roll back failed user message so conversation history stays valid
     history.pop();
     saveState();
     addMsg('error', 'Error: ' + (e.message || e), false);
@@ -874,3 +834,4 @@ loadState();
 </script>
 </body>
 </html>
+'@ | Set-Content -Path index.html -Encoding UTF8
